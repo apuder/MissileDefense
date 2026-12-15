@@ -3,26 +3,26 @@ PYTHON ?= python3
 
 ASM := missile.asm
 BIN := .tmp/missile.bin
+SYM := .tmp/missile.sym
+DBG := .tmp/missile.dbg
 CMD := missile.cmd
 
-BASE_ADDR := 0x5200
-ENTRY_ADDR := 0xA870
-
-.PHONY: all clean
+.PHONY: all run clean
 
 all: $(CMD)
+
+run: $(CMD)
+	@: $${SDLTRS:?SDLTRS environment variable is not set (point it to the sdl2trs binary)}
+	"$${SDLTRS}" "$(CMD)"
 
 .tmp:
 	mkdir -p .tmp
 
 $(BIN): $(ASM) | .tmp
-	$(PASMO) --bin $< $@
+	$(PASMO) -d --bin $< $@ $(SYM) > $(DBG)
 
 $(CMD): $(BIN)
-	$(PYTHON) -c 'from pathlib import Path; base=int("$(BASE_ADDR)",0); entry=int("$(ENTRY_ADDR)",0); data=Path("$(BIN)").read_bytes();\
-assert len(data) % 256 == 0, f"binary size must be multiple of 256, got {len(data)}";\
-out=b"".join(bytes((0x01,0x02,(base+page*256)&0xFF,((base+page*256)>>8)&0xFF))+data[page*256:(page+1)*256] for page in range(len(data)//256))+bytes((0x02,0x02,entry&0xFF,(entry>>8)&0xFF));\
-Path("$(CMD)").write_bytes(out)'
+	$(PYTHON) tools/gen-cmd.py --bin "$(BIN)" --sym "$(SYM)" --dbg "$(DBG)" --out "$(CMD)"
 
 clean:
-	rm -f $(BIN)
+	rm -f $(BIN) $(SYM) $(DBG)
