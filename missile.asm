@@ -1,6 +1,8 @@
 ; Reconstructed unified source for missile.cmd
 ; Method: CFG-guided disassembly from entry 0A870H + legacy symbol/comment cross-reference
 ; Generated from current missile.cmd and historical module sources
+; Data layouts cross-referenced against MOVSPR, INTRO, GAME1-3 and EXTENT.
+; Current text, saved scores and initialized work areas are preserved.
 
 	org	05200h
 ext_TRYS:	equ 0x0003
@@ -9,6 +11,7 @@ g2_BUFF1:	equ 0x4580
 g2_BUFF2:	equ 0x4940
 g2_BUFF3:	equ 0x4d00
 g3_BUFF4:	equ 0xd000
+g3_BUFF5:	equ g3_BUFF4+960
 int_STACK:	equ 0xf000
 
 lvl_data_start:
@@ -136,47 +139,90 @@ l573ch:
 	defb	000H,00DH,0A0H,0B0H,090H,03DH,0B7H,001H,0BBH,03DH,082H,083H,081H,000H,00DH,001H
 	defb	0B0H,0B0H,03DH,0AAH,091H,0A2H,095H,03DH,083H,083H,000H,000H
 g1_TEXT1:
-	defb	0D9H,000H,02AH,02AH,020H,050H,04CH,041H,059H,045H,052H,020H,031H,020H,02AH,02AH
-	defb	000H,014H,001H,059H,06FH,075H,020H,061H,072H,065H,020H,06EH,06FH,077H,020H,065H
-	defb	06EH,074H,065H,072H,069H,06EH,067H,020H,074H,068H,065H,000H,046H,002H,044H,065H
-	defb	073H,074H,072H,06FH,079H,020H,073H,074H,072H,061H,06EH,067H,065H,020H,06CH,06FH
-	defb	06FH,06BH,069H,06EH,067H,020H,06FH,062H,06AH,065H,063H,074H,073H,020H,061H,06EH
-	defb	064H,020H,061H,076H,06FH,069H,064H,020H,06FH,062H,073H,074H,061H,063H,06CH,065H
-	defb	073H,02EH,000H,098H,002H,047H,04FH,04FH,044H,020H,04CH,055H,043H,04BH,020H,021H
-	defb	020H,021H,020H,021H,000H,080H,001H,080H,080H,080H,080H,0B7H,0B3H,093H,081H,082H
-	defb	0ABH,083H,080H,0B7H,0B3H,0B3H,084H,0A6H,0B3H,0B3H,081H,083H,0ABH,083H,081H,000H
-	defb	0C0H,001H,080H,080H,080H,080H,085H,080H,080H,080H,088H,08EH,08CH,080H,085H,080H
-	defb	089H,080H,08CH,08CH,08CH,081H,080H,08AH,080H,080H,000H,000H,000H,000H
+; Instruction text: screen offset, message, zero terminator.
+	defw	217	; Screen offset
+	defm	'** PLAYER 1 **'
+	defb	0	; String terminator
+	defw	276	; Screen offset
+	defm	'You are now entering the'
+	defb	0	; String terminator
+	defw	582	; Screen offset
+	defm	'Destroy strange looking objects and avoid obstacles.'
+	defb	0	; String terminator
+	defw	664	; Screen offset
+	defm	'GOOD LUCK ! ! !'
+	defb	0	; String terminator
+	defw	384	; Screen offset
+	defb	080h,080h,080h,080h,0b7h,0b3h,093h,081h,082h,0abh,083h,080h,0b7h,0b3h,0b3h,084h	; Graphics
+	defb	0a6h,0b3h,0b3h,081h,083h,0abh,083h,081h
+	defb	0	; String terminator
+	defw	448	; Screen offset
+	defb	080h,080h,080h,080h,085h,080h,080h,080h,088h,08eh,08ch,080h,085h,080h,089h,080h	; Graphics
+	defb	08ch,08ch,08ch,081h,080h,08ah,080h,080h
+	defb	0	; String terminator
+	defw	0	; End of text
+	defs	1,0	; Padding
 g1_TEXT2:
-	defb	0D9H,000H,02AH,02AH,020H,050H,04CH,041H,059H,045H,052H,020H,031H,020H,02AH,02AH
-	defb	000H,013H,001H,046H,069H,06EH,064H,020H,079H,06FH,075H,072H,020H,077H,061H,079H
-	defb	020H,074H,068H,072H,06FH,075H,067H,068H,020H,074H,068H,065H,000H,04DH,002H,044H
-	defb	065H,073H,074H,072H,06FH,079H,02CH,020H,062H,075H,074H,020H,064H,06FH,06EH,027H
-	defb	074H,020H,072H,075H,06EH,020H,069H,06EH,074H,06FH,020H,061H,073H,074H,065H,072H
-	defb	06FH,069H,064H,073H,02EH,000H,08FH,002H,047H,04FH,04FH,044H,020H,04CH,055H,043H
-	defb	04BH,020H,021H,020H,021H,020H,021H,020H,020H,020H,028H,059H,06FH,075H,027H,06CH
-	defb	06CH,020H,06EH,065H,065H,064H,020H,069H,074H,029H,000H,080H,001H,0A6H,0B3H,0B3H
-	defb	081H,0B7H,0B3H,093H,081H,096H,083H,083H,084H,096H,083H,083H,094H,097H,0A4H,080H
-	defb	095H,097H,083H,083H,094H,000H,0C0H,001H,08CH,08CH,08CH,081H,08DH,08CH,08CH,084H
-	defb	089H,08CH,08CH,081H,089H,08CH,08CH,081H,085H,080H,089H,085H,08DH,08CH,08CH,081H
-	defb	000H,000H,000H,000H
+; Instruction text: screen offset, message, zero terminator.
+	defw	217	; Screen offset
+	defm	'** PLAYER 1 **'
+	defb	0	; String terminator
+	defw	275	; Screen offset
+	defm	'Find your way through the'
+	defb	0	; String terminator
+	defw	589	; Screen offset
+	defm	"Destroy, but don't run into asteroids."
+	defb	0	; String terminator
+	defw	655	; Screen offset
+	defm	"GOOD LUCK ! ! !   (You'll need it)"
+	defb	0	; String terminator
+	defw	384	; Screen offset
+	defb	0a6h,0b3h,0b3h,081h,0b7h,0b3h,093h,081h,096h,083h,083h,084h,096h,083h,083h,094h	; Graphics
+	defb	097h,0a4h,080h,095h,097h,083h,083h,094h
+	defb	0	; String terminator
+	defw	448	; Screen offset
+	defb	08ch,08ch,08ch,081h,08dh,08ch,08ch,084h,089h,08ch,08ch,081h,089h,08ch,08ch,081h	; Graphics
+	defb	085h,080h,089h,085h,08dh,08ch,08ch,081h
+	defb	0	; String terminator
+	defw	0	; End of text
+	defs	1,0	; Padding
 g1_TEXT3:
-	defb	0D9H,000H,02AH,02AH,020H,050H,04CH,041H,059H,045H,052H,020H,031H,020H,02AH,02AH
-	defb	000H,013H,001H,04EH,06FH,077H,020H,061H,074H,020H,06CH,061H,073H,074H,020H,079H
-	defb	06FH,075H,020H,065H,06EH,074H,065H,072H,020H,074H,068H,065H,000H,051H,002H,046H
-	defb	069H,06EH,064H,020H,061H,06EH,064H,020H,066H,075H,06CH,066H,069H,06CH,06CH,020H
-	defb	079H,06FH,075H,072H,020H,06DH,069H,073H,073H,069H,06FH,06EH,02EH,000H,098H,002H
-	defb	047H,04FH,04FH,044H,020H,04CH,055H,043H,04BH,020H,021H,020H,021H,020H,021H,000H
-	defb	080H,001H,080H,080H,080H,080H,083H,0ABH,083H,081H,0B5H,0B0H,0B0H,095H,082H,0ABH
-	defb	083H,080H,0B7H,0B3H,0B3H,084H,097H,083H,083H,094H,000H,0C0H,001H,080H,080H,080H
-	defb	080H,080H,08AH,080H,080H,085H,080H,080H,085H,088H,08EH,08CH,080H,085H,080H,089H
-	defb	080H,08DH,08CH,08CH,081H,000H,000H,000H,000H
+; Instruction text: screen offset, message, zero terminator.
+	defw	217	; Screen offset
+	defm	'** PLAYER 1 **'
+	defb	0	; String terminator
+	defw	275	; Screen offset
+	defm	'Now at last you enter the'
+	defb	0	; String terminator
+	defw	593	; Screen offset
+	defm	'Find and fulfill your mission.'
+	defb	0	; String terminator
+	defw	664	; Screen offset
+	defm	'GOOD LUCK ! ! !'
+	defb	0	; String terminator
+	defw	384	; Screen offset
+	defb	080h,080h,080h,080h,083h,0abh,083h,081h,0b5h,0b0h,0b0h,095h,082h,0abh,083h,080h	; Graphics
+	defb	0b7h,0b3h,0b3h,084h,097h,083h,083h,094h
+	defb	0	; String terminator
+	defw	448	; Screen offset
+	defb	080h,080h,080h,080h,080h,08ah,080h,080h,085h,080h,080h,085h,088h,08eh,08ch,080h	; Graphics
+	defb	085h,080h,089h,080h,08dh,08ch,08ch,081h
+	defb	0	; String terminator
+	defw	0	; End of text
+	defs	1,0	; Padding
 g1_TEXT0:
-	defb	09CH,001H,097H,083H,083H,094H,082H,0ABH,083H,080H,097H,0A4H,086H,095H,0B7H,0B3H
-	defb	093H,081H,097H,0A4H,080H,095H,0A6H,0B3H,0B3H,081H,082H,0ABH,083H,080H,096H,083H
-	defb	083H,094H,097H,0A4H,080H,095H,000H,0DCH,001H,08DH,08CH,08CH,081H,088H,08EH,08CH
-	defb	080H,085H,080H,080H,085H,08DH,08CH,08CH,084H,085H,080H,089H,085H,08CH,08CH,08CH
-	defb	081H,088H,08EH,08CH,080H,089H,08CH,08CH,081H,085H,080H,089H,085H,000H,000H,000H
+; Graphics for the dimension title: screen offset, graphics, zero terminator.
+	defw	412	; Screen offset
+	defb	097h,083h,083h,094h,082h,0abh,083h,080h,097h,0a4h,086h,095h,0b7h,0b3h,093h,081h	; Graphics
+	defb	097h,0a4h,080h,095h,0a6h,0b3h,0b3h,081h,082h,0abh,083h,080h,096h,083h,083h,094h
+	defb	097h,0a4h,080h,095h
+	defb	0	; String terminator
+	defw	476	; Screen offset
+	defb	08dh,08ch,08ch,081h,088h,08eh,08ch,080h,085h,080h,080h,085h,08dh,08ch,08ch,084h	; Graphics
+	defb	085h,080h,089h,085h,08ch,08ch,08ch,081h,088h,08eh,08ch,080h,089h,08ch,08ch,081h
+	defb	085h,080h,089h,085h
+	defb	0	; String terminator
+	defw	0	; End of text
 int_SCRPIC:
 	defb	080H,080H,080H,080H,080H,080H,080H,080H,080H,080H,080H,0B4H,080H,0A0H,094H,088H
 	defb	08CH,09CH,08CH,080H,098H,08CH,08CH,090H,0A0H,08CH,08CH,0A4H,080H,08CH,0ACH,08CH
@@ -202,11 +248,9 @@ int_SCRPIC:
 	defb	080H,080H,095H,080H,080H,080H,0AAH,080H,080H,080H,080H,095H,080H,082H,095H,080H
 	defb	080H,080H,0AAH,080H,095H,080H,080H,080H,080H,080H,080H,080H,080H,080H,080H,080H
 	defb	080H,080H,080H
-l5d56h:
 	defb	080H,080H,080H,080H,080H,080H,080H,080H,080H,080H,080H,08DH,08CH,086H,081H,08AH
 	defb	08CH,08CH,08CH,080H,085H,080H,080H,080H,08AH,08CH,08CH,08CH,080H,085H,080H,080H
 	defb	085H,082H,08CH,08CH,086H,080H,08DH,08CH,08CH,084H,080H,080H,080H,080H,080H,080H
-l5d86h:
 	defb	080H,080H,080H,080H,080H
 ;***************************************************
 ;* This assembler source code contains most sprite *
@@ -225,138 +269,33 @@ l5d86h:
 ;* August 1983					   *
 ;***************************************************
 mvs_INTRO:
-	defb	04FH,042H,053H,054H,041H
-lvl_data_end:
-	defb	043H,04CH,045H,020H,052H,055H,04EH,020H,020H,020H,020H,057H,072H,069H,074H,074H
-	defb	065H,06EH,020H,062H,079H,020H,041H,072H,06EH,06FH,020H,050H,075H,064H,065H,072H
-	defb	02EH,020H,028H,043H,029H,028H,050H,029H,020H,062H,079H,020H,041H,072H,06EH,06FH
-	defb	020H,050H,075H,064H,065H,072H,020H,031H,039H,038H,033H,02CH,038H,034H,02EH,020H
-	defb	049H,054H,020H,049H,053H,020H,050H,052H,04FH,048H,049H,042H,049H,054H,045H,044H
-	defb	044H,020H,054H,04FH,020H,043H,04FH,050H,059H,020H,054H
-l5debh:
-	defb	048H,049H,053H,020H,050H,052H,04FH,047H
-l5df3h:
-	defb	052H,041H,04DH,020H,021H,020H,021H,020H,021H
+	defm	'OBSTACLE RUN    Written by Arno Puder. '
+	defm	'(C)(P) by Arno Puder 1983,84. '
+	defm	'IT IS PROHIBITEDD TO COPY THIS '
+	defm	'PROGRAM ! ! !'
 ;== SPRITE CONTROL BLOCK ==
-;-- TABLE 1 --
 mvs_SCB:	; POINTER TO ALTERATION SP.T.
-	defb	000H
-l5dfdh:
-	defb	000H
-l5dfeh:
-	defb	000H,000H,000H,000H
-l5e02h:
-	defb	000H
-l5e03h:
-	defb	000H
-l5e04h:
-	defb	000H
-l5e05h:
-	defb	000H
-l5e06h:
-	defb	000H,000H,000H,000H,000H
-l5e0bh:
-	defb	000H
-l5e0ch:
-	defb	000H,000H,000H
-l5e0fh:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H
-l5f04h:
-	defb	000H,000H,000H,000H,000H,000H
-;-- TABLE 2 --
-;-- TABLE 3 --
-;-- TABLE 4 --
-;-- TABLE 5 --
-;-- TABLE 6 --
-;-- TABLE 7 --
-;-- TABLE 8 --
-;-- TABLE 9 --
-;-- TABLE 10 --
-;-- TABLE 11 --
-;-- TABLE 12 --
-;-- TABLE 13 --
-;-- TABLE 14 --
-;-- TABLE 15 --
-;-- TABLE 16 --
-;-- TABLE 17 --
-;-- TABLE 18 --
-;-- TABLE 19 --
-;-- TABLE 20 --
-;-- TABLE 21 --
-;-- TABLE 22 --
-;-- TABLE 23 --
-;-- TABLE 24 --
-;-- TABLE 25 --
-;-- TABLE 26 --
-;-- TABLE 27 --
-;-- TABLE 28 --
-;-- TABLE 29 --
-;-- TABLE 30 --
+; 30 sprite control blocks, 9 bytes each (MOVSPR/ASM).
+	defb	0	; Alteration table
+	defb	0	; Kind of sub-sprite
+	defw	0	; Current screen location
+	defb	0	; Movement table
+	defb	0	; Movement table index
+	defb	0	; Alteration table index
+	defb	0,0	; X, Y coordinates
+	defs	29*9,0	; Remaining control blocks
 ;== ALTERATION SPRITE TABLE ==
-;-- TABLE 1 --
 mvs_AST:	; SPRITE 1
-	defb	000H
-l5f0bh:
-	defb	000H
-l5f0ch:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H
-l5f2eh:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H
-l5f36h:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-;-- TABLE 2 --
-;-- TABLE 3 --
-;-- TABLE 4 --
-;-- TABLE 5 --
-;-- TABLE 6 --
-;-- TABLE 7 --
-;-- TABLE 8 --
-;-- TABLE 9 --
-;-- TABLE 10 --
+; 10 alteration tables, 6 bytes each (MOVSPR/ASM).
+	defb	0,0,0,0,0	; Sub-sprites
+	defb	0	; Terminator
+	defs	9*6,0	; Remaining alteration tables
 ;== SPRITE MOVING TABLE ==
-;-- TABLE 1 --
 mvs_SMT:
-	defb	000H
-l5f47h:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-l5f56h:
-	defb	000H
-l5f57h:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-;-- TABLE 2 --
-;-- TABLE 3 --
-;-- TABLE 4 --
-;-- TABLE 5 --
-;-- TABLE 6 --
-;-- TABLE 7 --
-;-- TABLE 8 --
-;-- TABLE 9 --
-;-- TABLE 10 --
+; 10 movement tables, 16 bytes each (MOVSPR/ASM).
+	defb	0,0,0,0,0,0,0,0
+	defw	0,0,0,0
+	defs	9*16,0	; Remaining movement tables
 ;== FIND A SPRITE SEARCHING FROM 5200H ==
 mvs_FNDSPR:	; SAVE REGISTERS
 	push de	
@@ -396,7 +335,7 @@ mvs_ERSSP:
 	push de	
 	push bc	
 	push af	
-	ld bc,l803eh
+	ld bc,0803eh
 	ld (mvs_ERSSP1),bc
 	ld b,000h
 	jr mvs_SETSS0
@@ -437,7 +376,6 @@ mvs_ERSSP1:	; ELSE DISPLAY BYTE
 	ld (hl),a	
 	inc hl	
 	inc de	
-l6044h:
 	jr mvs_SETSS1
 mvs_SETSS4:
 	pop af	
@@ -450,20 +388,18 @@ mvs_SETBUF:	; FLAG FOR COLLISIONS
 ;== DIRECTION TABLE FOR SPRITES ==
 ;-- SPRITE 1 --
 mvs_DTS:
-	defb	002H,002H,004H,005H,000H,002H,000H,003H,000H,001H,004H,006H,001H,001H,000H,004H
-	defb	002H,004H,000H,001H,000H,004H,000H,005H,000H,003H,000H,002H,001H,003H,000H,006H
-	defb	002H,006H,000H,003H,000H,006H,003H,001H,000H,005H,000H,004H,001H,005H,003H,002H
-;-- SPRITE 2 --
-;-- SPRITE 3 --
-;-- SPRITE 4 --
-;-- SPRITE 5 --
-;-- SPRITE 6 --
+	defb	2,2,4,5,0,2,0,3	; Sprite 1
+	defb	0,1,4,6,1,1,0,4	; Sprite 2
+	defb	2,4,0,1,0,4,0,5	; Sprite 3
+	defb	0,3,0,2,1,3,0,6	; Sprite 4
+	defb	2,6,0,3,0,6,3,1	; Sprite 5
+	defb	0,5,0,4,1,5,3,2	; Sprite 6
 ;== FIND A GRAPHIC BLOCK IN SPRITE CONTROL BLOCK ==
 mvs_FNDSCB:
 	push de	
 	push bc	
 	ld b,a	
-	ld hl,l5df3h
+	ld hl,mvs_SCB-9
 	ld de,00009h
 mvs_FNDSC1:
 	add hl,de	
@@ -509,7 +445,7 @@ mvs_MOVSP4:
 	inc hl	
 	ld b,(hl)	
 	push hl	
-	ld hl,l6044h
+	ld hl,mvs_DTS-8
 	ld de,00008h
 mvs_MOVSP5:
 	add hl,de	
@@ -624,7 +560,7 @@ mvs_MOVASP:
 	push af	
 	ld a,001h
 	ld b,01eh
-	ld hl,l5dfdh
+	ld hl,mvs_SCB+1
 mvs_MOVAS1:
 	push bc	
 	push hl	
@@ -641,7 +577,7 @@ mvs_MOVAS2:
 	ld c,(hl)	
 	push hl	
 	ld de,00010h
-	ld hl,l5f36h
+	ld hl,mvs_SMT-16
 mvs_MOVAS3:	; FIND DIRECTION IN SMT
 	add hl,de	
 	djnz mvs_MOVAS3
@@ -714,7 +650,7 @@ mvs_SETAS1:
 	ld c,(hl)	
 	push de	
 	ld de,00006h
-	ld hl,l5f04h
+	ld hl,mvs_AST-6
 mvs_SETAS2:
 	add hl,de	
 	djnz mvs_SETAS2
@@ -759,7 +695,7 @@ mvs_ALTSP1:
 	inc hl	
 	inc hl	
 	ld c,(hl)	
-	ld hl,l5f04h
+	ld hl,mvs_AST-6
 mvs_ALTSP2:
 	add hl,de	
 	djnz mvs_ALTSP2
@@ -863,7 +799,7 @@ mvs_MASK4:
 	jr z,mvs_MASPOI
 	ld (de),a	
 	jp m,mvs_MASSET
-mvs_MASRES:	; RESET
+; RESET
 	ld a,c	
 	cpl	
 	ld c,a	
@@ -871,7 +807,6 @@ mvs_MASRES:	; RESET
 	and c	
 mvs_MASRE1:
 	ld (de),a	
-mvs_MASRE2:
 	pop af	
 	pop bc	
 	pop de	
@@ -1259,7 +1194,6 @@ mvs_BUF1:	; X2-COORDINATE
 	defb	000H
 mvs_BUF2:
 	defb	000H
-mvs_BUF3:
 	defb	000H
 mvs_BUF4:	; Y2-COORDINATE
 	defb	000H
@@ -1269,9 +1203,7 @@ mvs_BUF6:
 	defb	000H
 mvs_BUF7:
 	defb	000H
-mvs_BUF8:
 	defb	000H
-mvs_BUF9:
 	defb	000H
 mvs_BUF10:
 	defb	000H
@@ -1314,7 +1246,7 @@ mvs_LDTXT:
 	push bc	
 	push af	
 	push ix
-	ld ix,l5d86h
+	ld ix,mvs_INTRO-5
 	ld a,(ix+025h)
 	ld ix,06bdfh
 	cp 050h
@@ -1324,7 +1256,7 @@ mvs_CPRGHT:
 	pop ix
 	ld a,080h
 	call mvs_CPYBUF
-l6567h:
+mvs_LDTXT_CONT:
 	ld bc,ext_BUFFE
 mvs_LDT1:	; GET ADDRESS
 	ld e,(hl)	
@@ -1393,9 +1325,20 @@ mvs_PRS3:
 	ld d,07fh
 	ld e,000h
 	exx	
-	defb	026H,07FH,02EH,000H,011H,02FH,000H,0D9H
+	ld h,07fh
+	ld l,000h
+	ld de,002fh
+	exx	
 mvs_PRS31:
-	defb	0D9H,0CDH,080H,062H,01BH,01BH,0D9H,0CDH,080H,062H,013H,013H,010H,0F2H
+	exx	
+	call mvs_SETLIN
+	dec de	
+	dec de	
+	exx	
+	call mvs_SETLIN
+	inc de	
+	inc de	
+	djnz mvs_PRS31
 mvs_PRS32:
 	ld hl,04e20h
 	call mvs_DELAY
@@ -1625,105 +1568,143 @@ mvs_DELAY1:
 	ret	
 ;== MESSAGE FOR TICKERTAPE ==
 mvs_TEXT1:
-	defb	050H,072H,06FH,067H,072H,061H,06DH,020H,077H,072H,069H,074H,074H,065H,06EH,020H
-	defb	062H,079H,020H,041H,072H,06EH,06FH,020H,050H,075H,064H,065H,072H,020H,02FH,020H
-	defb	053H,065H,070H,074H,065H,06DH,062H,065H,072H,020H,031H,039H,038H,033H,02EH,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,050H,072H,065H,073H,073H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,066H,06FH,072H,020H,069H,06EH,073H,074H,072H,075H,063H
-	defb	074H,069H,06FH,06EH,073H,02CH,020H,020H,020H,020H,020H,020H,020H,020H,020H,074H
-	defb	06FH,020H,073H,074H,061H,072H,074H,020H,067H,061H,06DH,065H,02EH,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	000H
+	defm	'Program written by Arno Puder / September 1983.'
+	defm	'        Press         for instructions,'
+	defm	'         to start game.'
+	defm	'                   '
+	defb	0	; String terminator
 mvs_TEXT2:
-	defb	050H,072H,06FH,067H,072H,061H,06DH,020H,077H,072H,069H,074H,074H,065H,06EH,020H
-	defb	062H,079H,020H,041H,072H,06EH,06FH,020H,050H,075H,064H,065H,072H,020H,02FH,020H
-	defb	053H,065H,070H,074H,065H,06DH,062H,065H,072H,020H,031H,039H,038H,033H,02EH,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,050H,072H,065H,073H,073H,020H,03CH,045H,04EH
-	defb	054H,045H,052H,03EH,020H,066H,06FH,072H,020H,069H,06EH,073H,074H,072H,075H,063H
-	defb	074H,069H,06FH,06EH,073H,02CH,020H,03CH,043H,04CH,045H,041H,052H,03EH,020H,074H
-	defb	06FH,020H,073H,074H,061H,072H,074H,020H,067H,061H,06DH,065H,02EH,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	000H
+	defm	'Program written by Arno Puder / September 1983.'
+	defm	'        Press <ENTER> for instructions,'
+	defm	' <CLEAR> to start game.'
+	defm	'                   '
+	defb	0	; String terminator
 mvs_TEXT3:
-	defb	050H,072H,06FH,067H,072H,061H,06DH,020H,077H,072H,069H,074H,074H,065H,06EH,020H
-	defb	062H,079H,020H,041H,072H,06EH,06FH,020H,050H,075H,064H,065H,072H,020H,020H,048H
-	defb	06FH,068H,06EH,065H,072H,020H,053H,074H,072H,02EH,031H,036H,020H,020H,035H,032H
-	defb	030H,036H,020H,04EH,065H,075H,06EH,06BH,069H,072H,063H,068H,065H,06EH,02DH,053H
-	defb	02EH,031H,02CH,020H,057H,02EH,02DH,047H,065H,072H,06DH,061H,06EH,079H,02EH,020H
-	defb	020H,020H,02AH,043H,02AH,04FH,02AH,050H,02AH,059H,02AH,020H,074H,068H,069H,073H
-	defb	020H,070H,072H,06FH,067H,072H,061H,06DH,020H,021H,020H,021H,020H,021H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,050H,072H,065H,073H,073H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,074H,06FH,020H,073H,074H,061H,072H
-	defb	074H,020H,067H,061H,06DH,065H,02EH,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,000H
+	defm	'Program written by Arno Puder  Hohner Str.16  '
+	defm	'5206 Neunkirchen-S.1, W.-Germany.   *C*O*P*Y*'
+	defm	' this program ! ! !             Press        '
+	defm	' to start game.'
+	defm	'                   '
+	defb	0	; String terminator
 mvs_TEXT4:
-	defb	050H,072H,06FH,067H,072H,061H,06DH,020H,077H,072H,069H,074H,074H,065H,06EH,020H
-	defb	062H,079H,020H,041H,072H,06EH,06FH,020H,050H,075H,064H,065H,072H,020H,020H,048H
-	defb	06FH,068H,06EH,065H,072H,020H,053H,074H,072H,02EH,031H,036H,020H,020H,035H,032H
-	defb	030H,036H,020H,04EH,065H,075H,06EH,06BH,069H,072H,063H,068H,065H,06EH,02DH,053H
-	defb	02EH,031H,02CH,020H,057H,02EH,02DH,047H,065H,072H,06DH,061H,06EH,079H,02EH,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,074H,068H,069H,073H
-	defb	020H,070H,072H,06FH,067H,072H,061H,06DH,020H,021H,020H,021H,020H,021H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,050H,072H,065H,073H,073H
-	defb	020H,03CH,043H,04CH,045H,041H,052H,03EH,020H,074H,06FH,020H,073H,074H,061H,072H
-	defb	074H,020H,067H,061H,06DH,065H,02EH,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,000H
+	defm	'Program written by Arno Puder  Hohner Str.16  '
+	defm	'5206 Neunkirchen-S.1, W.-Germany.            '
+	defm	' this program ! ! !             Press <CLEAR>'
+	defm	' to start game.'
+	defm	'                   '
+	defb	0	; String terminator
 ;== TEXT FOR EXPLANATIONS ==
 mvs_TEXT5:
-	defb	08DH,000H,020H,02AH,02AH,04DH,049H,053H,053H,049H,04CH,045H,020H,044H,045H,046H
-	defb	045H,04EH,053H,045H,02AH,02AH,020H,000H,0CDH,000H,020H,083H,083H,083H,083H,083H
-	defb	083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,020H,000H
-	defb	00DH,001H,04DH,069H,073H,073H,069H,06FH,06EH,03AH,020H,054H,06FH,070H,020H,053H
-	defb	065H,063H,072H,065H,074H,020H,021H,000H,083H,001H,055H,073H,065H,020H,061H,072H
-	defb	072H,06FH,077H,020H,06BH,065H,079H,073H,020H,074H,06FH,020H,06DH,06FH,076H,065H
-	defb	020H,069H,06EH,020H,061H,06CH,06CH,020H,064H,069H,072H,065H,063H,074H,069H,06FH
-	defb	06EH,073H,000H,0C2H,001H,050H,072H,065H,073H,073H,020H,022H,053H,050H,041H,043H
-	defb	045H,042H,041H,052H,022H,020H,074H,06FH,020H,066H,069H,072H,065H
-l6a00h:
-	defb	020H,020H,06DH,069H,073H,073H,069H,06CH,065H,073H,020H,066H,06FH,072H,077H,061H
-	defb	072H,064H,000H,005H,002H,061H,06EH,064H,020H,06CH,065H,066H,074H,020H,026H,020H
-	defb	072H,069H,067H,068H,074H,020H,061H,072H,072H,06FH,077H,020H,06BH,065H,079H,073H
-	defb	020H,074H,06FH,067H,065H,074H,068H,065H,072H,000H,04CH,002H,074H,06FH,020H,073H
-	defb	068H,06FH,06FH,074H,020H,020H,074H,06FH,020H,074H,068H,065H,020H,073H,069H,064H
-	defb	065H,073H,000H,086H,002H,050H,06CH,061H,079H,020H,075H,06EH,074H,069H,06CH,020H
-	defb	061H,06CH,06CH,020H,073H,068H,069H,070H,073H,020H,061H,072H,065H,020H,065H,078H
-	defb	068H,061H,075H,073H,074H,065H,064H,000H,004H,003H,044H,065H,070H,072H,065H,073H
-	defb	073H,020H,022H,042H,052H,045H,041H,04BH,022H,020H,026H,020H,022H,043H,04CH,045H
-	defb	041H,052H,022H,020H,074H,06FH,020H,061H,062H,06FH,072H,074H,020H,067H,061H,06DH
-	defb	065H,000H,06EH,000H,095H,020H,048H,069H,067H,068H,020H,020H,053H,063H,06FH,072H
-	defb	065H,073H,020H,0AAH,000H,0AEH,000H,09DH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH
-	defb	08CH,08CH,08CH,08CH,08CH,08CH,0AEH,000H,0EEH,000H,095H,041H,072H,06EH,06FH,020H
-l6ad0h:
-	defb	020H,020H
-l6ad2h:
-	defb	031H,038H,030H,02CH,030H,032H,030H,0AAH,000H,02EH,001H,095H,041H,04CH,04CH,020H
-	defb	020H,020H,020H,020H,039H,031H,02CH,037H,036H,030H,0AAH,000H,06EH,001H,095H,041H
-	defb	026H,043H,020H,020H,020H,020H,020H,037H,035H,02CH,037H,037H,030H,0AAH,000H,0AEH
-	defb	001H,095H,041H,032H,020H,020H,020H,020H,020H,020H,037H,033H,02CH,036H,034H,030H
-	defb	0AAH,000H,0EEH,001H,095H,041H,026H,050H,021H,020H,020H,020H,020H,036H,034H,02CH
-	defb	032H,032H,030H,0AAH,000H,02EH,002H,095H,041H,072H,06EH,06FH,020H,020H,020H,020H
-	defb	034H,039H,02CH,039H,039H,030H,0AAH,000H,06EH,002H,095H,041H,02EH,050H,02EH,020H
-	defb	020H,020H,020H,032H,033H,02CH,035H,030H,030H,0AAH,000H,0AEH,002H,095H,041H,031H
-	defb	020H,020H,020H,020H,020H,020H,020H,039H,02CH,039H,032H,030H,0AAH,000H,0EEH,002H
-	defb	095H
-l6b63h:
-	defb	055H,057H,045H,032H,020H,020H,020H,020H,020H,037H,02CH,037H,035H,030H,0AAH,000H
-	defb	02EH,003H,095H
-l6b76h:
-	defb	055H,057H,045H,032H,020H,020H,020H,020H,020H,036H,02CH,039H,030H,030H,0AAH,000H
-	defb	06EH,003H,08DH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH,08CH
-	defb	08CH,08EH,000H,000H,000H
+; Each entry is a screen offset followed by a zero-terminated message; the saved high scores follow the instructions.
+	defw	141	; Screen offset
+	defm	' **MISSILE DEFENSE** '
+	defb	0	; String terminator
+	defw	205	; Screen offset
+	defm	' '
+	defb	083h,083h,083h,083h,083h,083h,083h,083h,083h,083h,083h,083h,083h,083h,083h,083h	; Graphics
+	defb	083h,083h,083h
+	defm	' '
+	defb	0	; String terminator
+	defw	269	; Screen offset
+	defm	'Mission: Top Secret !'
+	defb	0	; String terminator
+	defw	387	; Screen offset
+	defm	'Use arrow keys to move in all directions'
+	defb	0	; String terminator
+	defw	450	; Screen offset
+mvs_HISCORE_POS:	equ mvs_TEXT5+141
+	defm	'Press "SPACEBAR" to fire  missiles forward'
+	defb	0	; String terminator
+	defw	517	; Screen offset
+	defm	'and left & right arrow keys together'
+	defb	0	; String terminator
+	defw	588	; Screen offset
+	defm	'to shoot  to the sides'
+	defb	0	; String terminator
+	defw	646	; Screen offset
+	defm	'Play until all ships are exhausted'
+	defb	0	; String terminator
+	defw	772	; Screen offset
+	defm	'Depress "BREAK" & "CLEAR" to abort game'
+	defb	0	; String terminator
+	defw	110	; Screen offset
+	defb	095h	; Graphics
+	defm	' High  Scores '
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	174	; Screen offset
+	defb	09dh,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,0aeh	; Graphics
+	defb	0	; String terminator
+	defw	238	; Screen offset
+	defb	095h	; Graphics
+mvs_HISCORE_TAB:	equ mvs_TEXT5+349
+mvs_HISCORE_1:	equ mvs_TEXT5+351
+	defm	'Arno   180,020'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	302	; Screen offset
+	defb	095h	; Graphics
+	defm	'ALL     91,760'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	366	; Screen offset
+	defb	095h	; Graphics
+	defm	'A&C     75,770'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	430	; Screen offset
+	defb	095h	; Graphics
+	defm	'A2      73,640'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	494	; Screen offset
+	defb	095h	; Graphics
+	defm	'A&P!    64,220'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	558	; Screen offset
+	defb	095h	; Graphics
+	defm	'Arno    49,990'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	622	; Screen offset
+	defb	095h	; Graphics
+	defm	'A.P.    23,500'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	686	; Screen offset
+	defb	095h	; Graphics
+	defm	'A1       9,920'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	750	; Screen offset
+	defb	095h	; Graphics
+mvs_HISCORE_9:
+	defm	'UWE2     7,750'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	814	; Screen offset
+	defb	095h	; Graphics
+mvs_HISCORE_10:
+	defm	'UWE2     6,900'
+	defb	0aah	; Graphics
+	defb	0	; String terminator
+	defw	878	; Screen offset
+	defb	08dh,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08ch,08eh	; Graphics
+	defb	0	; String terminator
+	defw	0	; End of text
 ;== TEXT FOR INTRODUCTION SCREEN ==
 mvs_TEXT6:
-	defb	055H,000H,059H,04FH,055H,020H,041H,052H,045H,020H,061H,062H,06FH,075H,074H,020H
-	defb	074H,06FH,020H,070H,06CH,061H,079H,03AH,000H,000H,000H
+	defw	85
+	defm	'YOU ARE about to play:'
+	defb	0	; String terminator
+	defw	0
 ;== GET NUMBER OF PLAYERS ==
 mvs_TEXT7:
-	defb	00FH,002H
-l6bb8h:
-	defb	045H,06EH,074H,065H,072H,020H,06EH,075H,06DH,062H,065H,072H,020H,06FH,066H,020H
-	defb	070H,06CH,061H,079H,065H,072H,073H,020H,028H,031H,020H,06FH,072H,020H,032H,029H
-	defb	020H,03FH,000H,000H,000H
+	defw	527
+	defm	'Enter number of players (1 or 2) ?'
+	defb	0	; String terminator
+	defw	0
 ;*********************************************
 ;== SUB-PROGRAM FOR THE INTRODUCTION SCREEN ==
 ;*********************************************
@@ -1760,7 +1741,7 @@ int_SCR1:
 	ld (hl),020h
 	ld bc,00064h
 	ldir
-	ld hl,l88b8h
+	ld hl,35000
 	ld (mvs_BUF0),hl
 	ld a,001h
 	ld (mvs_BUF2),a
@@ -1808,7 +1789,7 @@ int_SCR2:
 	ld (hl),020h
 	ld bc,00064h
 	ldir
-	ld hl,l88b8h
+	ld hl,35000
 	ld (mvs_BUF0),hl
 	ld a,001h
 	ld (mvs_BUF2),a
@@ -1838,7 +1819,7 @@ int_TTFRM:
 	ld a,h	
 	or l	
 	call z,int_FRAME
-l6ce6h:
+int_TTFRM_CONT:
 	ld hl,(int_POITT)
 	dec hl	
 	ld (int_POITT),hl
@@ -1949,22 +1930,22 @@ int_FR5:
 	add hl,de	
 	djnz int_FR5
 	ret	
-int_POITT:	; COUNTDOWN FOR TICKERTAPE
-	defb	000H,000H
+int_POITT:	; COUNTDOWN FOR TICKERTAPE
+	defw	0
 int_POITT1:	; POSITION OF TICKERTAPE IN BUFFER
-	defb	000H,000H
+	defw	0
 int_POITT2:	; BEGINNING OF BUFFER
-	defb	041H,045H
+	defw	ext_BUFFE+65
 int_POITT3:	; COUNTDOWN FOR SWITCHING TICKERTAPE
 	defb	000H
 int_POITT4:	; KIND OF TEXT IN BUFFER
 	defb	000H
 int_POITT5:	; TEXT 1
-	defb	000H,000H
+	defw	0
 int_POITT6:	; TEXT 2
-	defb	000H,000H
+	defw	0
 int_POIFRM:	; COUNTDOWN FOR FRAME
-	defb	000H,000H
+	defw	0
 int_FRMBUF:	; FLAG FOR FRAME
 	defb	000H
 ;== SUBROUTINE TO DRAW 'MISSILE DEFENSE' ON SCREEN ==
@@ -2027,7 +2008,7 @@ int_D02:
 	djnz int_D02
 	ld hl,02710h
 	call mvs_DELAY
-	ld hl,l5d56h
+	ld hl,int_SCRPIC+371
 	ld de,03e86h
 	ld b,008h
 int_D03:
@@ -2094,7 +2075,7 @@ int_MOVE:	; TIME TO MOVE PLANE OR MAN ?
 	call mvs_ERSASP
 	call mvs_MOVASP
 	call mvs_ALTSP
-	ld a,(l5e03h)
+	ld a,(mvs_SCB+7)
 	cp 07ch
 	jr z,int_MOVE1
 	jp mvs_SETASP
@@ -2111,11 +2092,11 @@ int_MOVE1:
 	ld a,005h
 	ld (mvs_AST),a
 	inc a	
-	ld (l5f0bh),a
+	ld (mvs_AST+1),a
 	ld (mvs_SMT),a
 	xor a	
-	ld (l5f0ch),a
-	ld (l5f47h),a
+	ld (mvs_AST+2),a
+	ld (mvs_SMT+1),a
 	ret	
 int_MOVE2:	; INITIALIZE MAN SCB
 	inc a	
@@ -2129,20 +2110,28 @@ int_MOVE2:	; INITIALIZE MAN SCB
 	ld bc,00008h
 	ldir
 	xor a	
-	ld (l5f0ch),a
+	ld (mvs_AST+2),a
 	inc a	
 	ld (mvs_AST),a
 	inc a	
-	ld (l5f0bh),a
+	ld (mvs_AST+1),a
 	ret	
 int_PLNSCB:	; PLANE SCB
-	defb	001H,001H,001H,03FH,001H,000H,000H,008H,000H
+	defb	1,1	; Alteration table, kind of sub-sprite
+	defw	16129	; Screen location
+	defb	1	; Movement table
+	defb	0,0	; Movement index, alteration index
+	defb	8,0	; X, Y coordinates
 int_MANSCB:	; MAN SCB
-	defb	001H,005H,0C1H,03EH,001H,000H,000H,004H,000H
+	defb	1,5	; Alteration table, kind of sub-sprite
+	defw	16065	; Screen location
+	defb	1	; Movement table
+	defb	0,0	; Movement index, alteration index
+	defb	4,0	; X, Y coordinates
 int_MANMOV:	; MOVEMENT OF MAN
-	defb	009H,006H,006H,006H,003H,001H,007H,000H
+	defb	9,6,6,6,3,1,7,0
 int_COUMOV:	; COUNTDOWN FOR MOVEMENT
-	defb	000H,000H
+	defw	0
 int_FLGSPR:	; KIND OF SPRITE ON SCREEN
 	defb	000H
 ;== KEYBOARD SCAN FOR SCREEN 1 ==
@@ -2165,11 +2154,11 @@ g1_GME1:	; HOW MANY PLAYERS?
 	call mvs_LDTXT
 	call mvs_COPBUF
 	jp ext_ZZ1
-l6f35h:
+g1_KEYSCN_INIT:
 	ld b,004h
 g1_KEYSCN:
 	jp ext_ZZ2
-l6f3ah:
+g1_KEYSCN_LOOP:
 	cp 002h
 	push af	
 	jr z,g1_PLY1
@@ -2190,7 +2179,7 @@ g1_PLY2:
 g1_PLY:	; STORE NUMBER OF PLAYERS
 	ld (g1_NUMPLY),a
 	ld hl,g1_SCRE1
-	ld de,l7cadh
+	ld de,g1_SCRE1+1
 	ld bc,0000dh
 	ld (hl),030h
 	ldir
@@ -2302,7 +2291,7 @@ g1_DSTR1:
 	ld (g1_NUMSH2),a
 	ld a,032h
 g1_DSTR2:
-	ld (l70a9h),a
+	ld (g1_DSTMES+20),a
 	ld hl,02710h
 	call mvs_DELAY
 	call mvs_ERSASP
@@ -2310,9 +2299,9 @@ g1_DSTR2:
 	ld a,007h
 	ld (mvs_SCB),a
 	xor a	
-	ld (l5e02h),a
-	ld hl,l5e05h
-	ld de,l5e06h
+	ld (mvs_SCB+6),a
+	ld hl,mvs_SCB+9
+	ld de,mvs_SCB+10
 	ld bc,000ffh
 	ld (hl),000h
 	ldir
@@ -2352,10 +2341,7 @@ g1_DSTR6:	; FLASH SCREEN
 	pop hl	
 	ret	
 g1_DSTMES:
-	defb	02AH,02AH,020H,047H,041H,04DH,045H,020H,04FH,056H,045H,052H,020H,050H,04CH,041H
-	defb	059H,045H,052H,020H
-l70a9h:
-	defb	031H,020H,02AH,02AH
+	defm	'** GAME OVER PLAYER 1 **'
 ;== GAME OVER ROUTINE ==
 g1_GMEOVR:	; WHOSE NAME FIRST?
 	ld hl,g1_SCRE1
@@ -2370,7 +2356,7 @@ g1_GMEO1:
 	ld (g1_CRNPLY),a
 	call g1_CNG
 	call g1_CLRSPR
-	jp la810h
+	jp ext_SAVEHS
 g1_GMEO2:	; FIRST GET NAME PLAYER 2
 	ld a,002h
 	ld (g1_CRNPLY),a
@@ -2383,13 +2369,13 @@ g1_CNG:
 	push de	
 	push bc	
 	push af	
-	ld hl,l7cb2h
+	ld hl,g1_SCRE1+6
 	ld a,(g1_CRNPLY)
 	dec a	
 	jr z,g1_CNG1
-	ld hl,l7cb9h
+	ld hl,g1_SCRE2+6
 g1_CNG1:
-	ld de,l7c74h
+	ld de,g1_SCORE+8
 	ld bc,ext_TRYS
 	lddr
 	ld a,02ch
@@ -2427,7 +2413,7 @@ g1_CNG5:	; SET PARAMETER FOR COMPARE
 	ld (07de8h),a
 	ld b,00ah
 	ld hl,g1_SCORE
-	ld de,l6ad0h
+	ld de,mvs_HISCORE_TAB
 g1_CNG6:	; FIND RIGHT PLACE IN TABLE
 	call g1_CMPSCR
 	jr z,g1_CNG7
@@ -2441,8 +2427,8 @@ g1_CNG6:	; FIND RIGHT PLACE IN TABLE
 	jr g1_CNG4
 g1_CNG7:	; FOUND PLACE = LAST POSITION?
 	dec b	
-	ld hl,l6b63h
-	ld de,l6b76h
+	ld hl,mvs_HISCORE_9
+	ld de,mvs_HISCORE_10
 	jr z,g1_CNG9
 g1_CNG8:
 	push bc	
@@ -2475,7 +2461,7 @@ g1_CNG9:
 	call mvs_PRSCR
 	ld a,(g1_CRNPLY)
 	add a,030h
-	ld (l72dfh),a
+	ld (g1_TEXT5+12),a
 	ld a,(g1_CRNPLY)
 	dec a	
 	jr z,g1_CNG10
@@ -2486,7 +2472,7 @@ g1_CNG10:
 	ld a,(g1_PLDME1)
 g1_CNG11:	; CONVERT NUMBER TO ASCII
 	add a,030h
-	ld (l7316h),a
+	ld (g1_TEXT51-2),a
 	ld hl,g1_TEXT5
 	call mvs_LDTXT
 	call mvs_COPBUF
@@ -2516,15 +2502,15 @@ g1_CNG11:	; CONVERT NUMBER TO ASCII
 	ld (g1_CRBF3),a
 	ld (g1_CRBF4),a
 	ld (g1_NUMCHR),a
-	ld (l725fh),a
-	ld (l7289h),a
+	ld (g1_KEY1+2),a
+	ld (g1_KEY2+2),a
 	ld hl,03edeh
 	ld (g1_CRBF2),hl
 	ld hl,g1_KEYDCB
 	ld de,04015h
 	ld bc,00008h
 	ldir
-	ld hl,l88b8h
+	ld hl,35000
 	ld (g1_DELBF1),hl
 	ld a,002h
 	ld (g1_DELBF2),a
@@ -2557,86 +2543,133 @@ g1_KEYSTP:	; RESET DELAY FOR TICKERTAPE
 	ld (hl),020h
 	jp g1_CNG4
 g1_DELBF1:	; COUNTDOWN FOR INPUT ROUTINE
-	defb	000H,000H
+	defw	0
 g1_DELBF2:
 	defb	000H
 ;** KEYBOARD-DCB FOR INPUT ROUTINE **
 g1_KEYDCB:
-	defb	001H,0E3H,003H,000H,000H,000H,04BH,049H
+	defb	1,227,3,0,0,0,75,73
 ;== ANALYSE KEYBOARD-SCAN ==
 g1_KEY:	; = <ENTER>?
-	ld (hl),044h
-	inc de	
+	cp 00dh
+	jr z,g1_KEYSTP
+	ld b,a	
+	cp 008h
+	jr z,g1_BS
+	cp 01fh
+	jr c,g1_KEYLOP
+	ld a,(g1_NUMCHR)
+	cp 004h
+	jr z,g1_KEYLOP
+	inc a	
+	ld (g1_NUMCHR),a
+	ld hl,(g1_CRBF2)
+	ld (hl),b	
 	inc hl	
-	ld (hl),055h
-	inc de	
-	inc hl	
-	ld (hl),044h
-	inc de	
-	inc hl	
-	ld (hl),045h
-	inc de	
-	inc hl	
-	ld bc,00009h
-	ret	
-	defb	03CH,032H,08DH,072H,02AH,0CFH,072H,070H,023H,022H,0CFH,072H
+	ld (g1_CRBF2),hl
 g1_KEY1:	; COPY CHAR. TO SCORE TABLE
-	defb	0DDH,070H
-l725fh:
-	defb	000H,021H,05FH,072H,034H,021H,089H,072H,034H,018H,09AH
+	ld (ix+000h),b
+	ld hl,g1_KEY1+2
+	inc (hl)	
+	ld hl,g1_KEY2+2
+	inc (hl)	
+	jr g1_KEYLOP
 g1_BS:	; NO CHAR. PRESSED?
-	defb	03AH,08DH,072H,0B7H,028H,094H,03DH,032H,08DH,072H,02AH,0CFH,072H,036H,020H,02BH
-	defb	022H,0CFH,072H,021H,05FH,072H,035H,021H,089H,072H,035H,03EH,020H
+	ld a,(g1_NUMCHR)
+	or a	
+	jr z,g1_KEYLOP
+	dec a	
+	ld (g1_NUMCHR),a
+	ld hl,(g1_CRBF2)
+	ld (hl),020h
+	dec hl	
+	ld (g1_CRBF2),hl
+	ld hl,g1_KEY1+2
+	dec (hl)	
+	ld hl,g1_KEY2+2
+	dec (hl)	
+	ld a,020h
 g1_KEY2:	; ERASE LAST CHAR. IN TABLE
-	defb	0DDH,077H
-l7289h:
-	defb	000H,0C3H,004H,072H
+	ld (ix+000h),a
+	jp g1_KEYLOP
 g1_NUMCHR:	; NUMBER OF TYPED CHARACTERS
 	defb	000H
 ;== FLASH CURSOR AND NUMBER OF PLAYER ==
-g1_FLSCUR:	; TIME TO FLASH?
-	defb	03AH,0CEH,072H,03DH,032H,0CEH,072H,0C0H,03EH,0C8H,032H,0CEH,072H,02AH,0CFH,072H
-	defb	03AH,0D1H,072H,0B7H,028H,007H,0AFH,032H,0D1H,072H,036H,08FH,0C9H
+; TIME TO FLASH?
+	ld a,(g1_CRBF1)
+	dec a	
+	ld (g1_CRBF1),a
+	ret nz	
+	ld a,0c8h
+	ld (g1_CRBF1),a
+	ld hl,(g1_CRBF2)
+	ld a,(g1_CRBF3)
+	or a	
+	jr z,g1_FLSCR1
+	xor a	
+	ld (g1_CRBF3),a
+	ld (hl),08fh
+	ret	
 g1_FLSCR1:
-	defb	03CH,032H,0D1H,072H,036H,0BCH,03AH,0D2H,072H,0B7H,028H,00AH,0AFH,032H,0D2H,072H
-	defb	03EH,020H,032H,0A3H,03CH,0C9H
+	inc a	
+	ld (g1_CRBF3),a
+	ld (hl),0bch
+	ld a,(g1_CRBF4)
+	or a	
+	jr z,g1_FLSCR2
+	xor a	
+	ld (g1_CRBF4),a
+	ld a,020h
+	ld (g1_TEXT5+126),a
+	ret	
 g1_FLSCR2:
-	defb	03CH,032H,0D2H,072H,03AH,0ECH,07CH,0C6H,030H,032H,0A3H,03CH,0C9H
+	inc a	
+	ld (g1_CRBF4),a
+	ld a,(g1_CRNPLY)
+	add a,030h
+	ld (g1_TEXT5+126),a
+	ret	
 g1_CRBF1:	; COUNTDOWN FOR CURSOR
 	defb	000H
 g1_CRBF2:	; CURSOR POSITION
-	defb	000H,000H
+	defw	0
 g1_CRBF3:	; KIND OF CURSOR ON SCREEN
 	defb	000H
 g1_CRBF4:	; FLAG FOR FLASHING PLAYER
 	defb	000H
 ;** TEXT FOR GETTING PLAYER'S NAME **
 g1_TEXT5:
-	defb	099H,000H,02AH,02AH,020H,050H,04CH,041H,059H,045H,052H,020H
-l72dfh:
-	defb	031H,020H,02AH,02AH,000H,0D8H,000H,043H,04FH,04EH,047H,052H,041H,054H,055H,04CH
-	defb	041H,054H,049H,04FH,04EH,053H,020H,021H,000H,051H,001H,059H,06FH,075H,020H,06DH
-	defb	061H,064H,065H,020H,069H,074H,020H,075H,070H,020H,074H,06FH,020H,044H,069H,06DH
-	defb	065H,06EH,073H,069H,06FH,06EH,020H
-l7316h:
-	defb	031H,02CH
+; Each entry is a screen offset followed by a zero-terminated message.
+	defw	153	; Screen offset
+	defm	'** PLAYER 1 **'
+	defb	0	; String terminator
+	defw	216	; Screen offset
+	defm	'CONGRATULATIONS !'
+	defb	0	; String terminator
+	defw	337	; Screen offset
+	defm	'You made it up to Dimension 1,'
 g1_TEXT51:
-	defb	000H,08EH,001H,061H,06EH,064H,020H,079H,06FH,075H,072H,020H,073H,063H,06FH,072H
-	defb	065H,020H,069H,073H,020H,06FH,06EH,065H,020H,06FH,066H,020H,074H,068H,065H,020H
-	defb	054H,06FH,070H,020H,054H,065H,06EH,000H,0D4H,001H,068H,069H,067H,068H,065H,073H
-	defb	074H,020H,073H,063H,06FH,072H,065H,073H,020H,06FH,066H,020H,074H,06FH,064H,061H
-	defb	079H,020H,021H,000H,00FH,002H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,000H,053H,002H,020H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H,020H
-	defb	020H,020H,020H,020H,020H,000H,000H,000H
+	defb	0	; String terminator
+	defw	398	; Screen offset
+	defm	'and your score is one of the Top Ten'
+	defb	0	; String terminator
+	defw	468	; Screen offset
+	defm	'highest scores of today !'
+	defb	0	; String terminator
+	defw	527	; Screen offset
+	defm	'                                  '	; Name prompt blanked in current image
+	defb	0	; String terminator
+	defw	595	; Screen offset
+	defm	'                          '	; ENTER prompt blanked in current image
+	defb	0	; String terminator
+	defw	0	; End of text
 ;** TEXT FOR TICKERTAPE **
 g1_TEXT6:
-	defb	043H,04FH,04EH,047H,052H,041H,054H,055H,04CH,041H,054H,049H,04FH,04EH,053H,020H
-	defb	021H,020H,021H,020H,021H,020H,020H,000H
+	defm	'CONGRATULATIONS ! ! !  '
+	defb	0	; String terminator
 g1_TEXT7:
-	defb	043H,04FH,04EH,047H,052H,041H,054H,055H,04CH,041H,054H,049H,04FH,04EH,053H,020H
-	defb	020H,020H,020H,020H,020H,020H,020H,000H
+	defm	'CONGRATULATIONS        '
+	defb	0	; String terminator
 ;======================================
 ;= PLAY GAME FOR CURRENT PLAYER UNTIL =
 ;= ONE SHIP IS DESTROYED, OR PLAYER   =
@@ -2721,7 +2754,7 @@ g1_LOOP:	; GAME LOOP
 	or a	
 	ret z	
 	ld a,01dh
-	ld hl,l5e05h
+	ld hl,mvs_SCB+9
 g1_SETAS1:	; SET ALL SPRITES IN BUFFER
 	push af	
 	push hl	
@@ -2741,7 +2774,7 @@ g1_SETAS1:	; SET ALL SPRITES IN BUFFER
 	ld c,(hl)	
 	push de	
 	ld de,00006h
-	ld hl,l5f04h
+	ld hl,mvs_AST-6
 g1_SETAS2:	; FIND KIND OF SUB-SPRITE
 	add hl,de	
 	djnz g1_SETAS2
@@ -2848,16 +2881,16 @@ g1_SETAS3:	; NEXT SPRITE
 	dec a	
 	jp nz,g1_SETAS1
 	call g1_BFSCR
-	ld a,(l5dfdh)
+	ld a,(mvs_SCB+1)
 	ld b,a	
-	ld a,(l5e02h)
+	ld a,(mvs_SCB+6)
 	or a	
 	ld a,003h
 	jr z,g1_SHIP1
 	ld a,004h
 g1_SHIP1:	; FIND SUB-SPRITE
 	call mvs_FNDSPR
-	ld de,(l5dfeh)
+	ld de,(mvs_SCB+2)
 	call mvs_SETSSP
 	ld a,(mvs_SETBUF)
 	ld (g1_DESTRY),a
@@ -2869,21 +2902,21 @@ g1_KEYMOV:
 	push af	
 	push de	
 	jp ext_ZZ5
-l758bh:
+g1_KEYMOV_CONT:
 	rla	
 	jr nc,g1_KEYMV1
 	ld de,(g1_BMBUP)
 	ld a,d	
 	or e	
 	jr nz,g1_KEYMV1
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 005h
 	jr c,g1_KEYMV1
-	ld a,(l5e03h)
+	ld a,(mvs_SCB+7)
 	dec a	
 	dec a	
-	ld (l7fddh),a
-	ld a,(l5e04h)
+	ld (g1_BMBUP+1),a
+	ld a,(mvs_SCB+8)
 	dec a	
 	ld (g1_BMBUP),a
 g1_KEYMV1:	; TEST FOR <LEFT> & <RIGHT>
@@ -2896,10 +2929,10 @@ g1_KEYMV1:	; TEST FOR <LEFT> & <RIGHT>
 	or e	
 	jr nz,g1_KEYMV2
 	xor a	
-	ld a,(l5e03h)
+	ld a,(mvs_SCB+7)
 	sbc a,004h
-	ld (l7fd9h),a
-	ld a,(l5e04h)
+	ld (g1_BMBLEF+1),a
+	ld a,(mvs_SCB+8)
 	inc a	
 	inc a	
 	ld (g1_BMBLEF),a
@@ -2908,9 +2941,9 @@ g1_KEYMV2:
 	ld a,d	
 	or e	
 	jr nz,g1_KEYMV3
-	ld a,(l5e03h)
-	ld (l7fdbh),a
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+7)
+	ld (g1_BMBRIG+1),a
+	ld a,(mvs_SCB+8)
 	inc a	
 	inc a	
 	ld (g1_BMBRIG),a
@@ -2946,7 +2979,7 @@ g1_LEF:
 	call mvs_MOVGR
 	jr g1_KEYMV4
 g1_DOW:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 029h
 	jr z,g1_KEYMV4
 	ld a,001h
@@ -2954,7 +2987,7 @@ g1_DOW:
 	call mvs_MOVGR
 	jr g1_KEYMV4
 g1_UP:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 002h
 	jr z,g1_KEYMV4
 	ld a,001h
@@ -2962,7 +2995,7 @@ g1_UP:
 	call mvs_MOVGR
 	jr g1_KEYMV4
 g1_UPLEF:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 002h
 	jr z,g1_LEF
 	ld a,001h
@@ -2970,7 +3003,7 @@ g1_UPLEF:
 	call mvs_MOVGR
 	jr g1_LEF
 g1_UPRIG:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 002h
 	jr z,g1_RIG
 	ld a,001h
@@ -2978,7 +3011,7 @@ g1_UPRIG:
 	call mvs_MOVGR
 	jr g1_RIG
 g1_DOWLEF:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 029h
 	jr z,g1_LEF
 	ld a,001h
@@ -2986,7 +3019,7 @@ g1_DOWLEF:
 	call mvs_MOVGR
 	jr g1_LEF
 g1_DOWRIG:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 029h
 	jr z,g1_RIG
 	ld a,001h
@@ -3016,6 +3049,7 @@ g1_ABRSC1:	; CLEAR SPRITES
 	jp ext_STOP
 ;== TABLE WITH ALL NECESSARY INFORMATION FOR LANDSHAPE ==
 g1_LAND:
+; GAME1/ASM: DEFS 1328; initialized landscape data from missile.cmd.
 	defb	004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,002H,055H,015H
 	defb	083H,000H,004H,000H,004H,002H,001H,014H,0B0H,002H,02AH,015H,0B0H,003H,002H,01DH
 	defb	002H,000H,004H,000H,004H,000H,004H,000H,004H,002H,041H,019H,083H,000H,004H,000H
@@ -3101,66 +3135,64 @@ g1_LAND:
 	defb	000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,000H
 ;== FIXED TABLES ==
 g1_CARSCB:	; SCB FOR PLAYER'S SHIP
-	defb	001H,004H,09EH,03EH,001H,000H,000H,040H,01EH
+	defb	1,4	; Alteration table, kind of sub-sprite
+	defw	16030	; Screen location
+	defb	1	; Movement table
+	defb	0,0	; Movement index, alteration index
+	defb	64,30	; X, Y coordinates
 g1_SMTFIX:	; FIXED SMT
-	defb	005H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	003H,003H,003H,001H,001H,001H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	003H,003H,003H,003H,001H,001H,001H,001H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	002H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	003H,003H,001H,002H,002H,001H,001H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	001H,002H,003H,002H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
+;-- TABLE 1 --
+	defb	5
+	defw	0,0,0,0,0,0,0
+	defb	0
+;-- TABLE 2 --
+	defb	3,3,3,1,1,1
+	defw	0,0,0,0,0
+;-- TABLE 3 --
+	defb	3,3,3,3,1,1,1,1
+	defw	0,0,0,0
+;-- TABLE 4 --
+	defb	2,0
+	defw	0,0,0,0,0,0,0
+;-- TABLE 5 --
+	defb	3,3,1,2,2,1,1,0
+	defw	0,0,0,0
+;-- TABLE 6 --
+	defb	1,2,3,2
+	defw	0,0,0,0,0,0
 g1_ASTFIX:	; FIXED AST
-	defb	003H,004H,000H,000H,000H,000H,007H,008H,009H,00AH,000H,000H,007H,00AH,000H,000H
-	defb	000H,000H,015H,016H,000H,000H,000H,000H,017H,018H,000H,000H,000H,000H,019H,01AH
-	defb	000H,000H,000H,000H
-l7c66h:
-	defb	011H,012H,013H,014H,000H,000H
+	defb	3,4,0,0
+	defw	0
+	defb	7,8,9,10
+	defw	0
+	defb	7,10
+	defw	0,0
+	defb	21,22
+	defw	0,0
+	defb	23,24
+	defw	0,0
+	defb	25,26
+	defw	0,0
+g1_ASTFIX_REINIT:
+	defb	17,18,19,20
+	defw	0
 g1_SCORE:
-	defb	000H
-l7c6dh:
-	defb	000H,000H,000H,000H,000H,000H,000H
-l7c74h:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H,000H
-l7c87h:
-	defb	000H
-l7c88h:
-	defb	000H
-l7c89h:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	000H,000H
-l7c9bh:
-	defb	000H
-l7c9ch:
-	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-l7cabh:
-	defb	000H
+; Score display work area (GAME1/ASM: SCORE DEFS 64).
+	defs	64,0
 g1_SCRE1:	; SCORE PLAYER 1
-	defb	030H
-l7cadh:
-	defb	030H,030H,030H,030H,030H
-l7cb2h:
-	defb	030H
+	defm	'0000000'
 g1_SCRE2:	; SCORE PLAYER 2
-	defb	030H,030H,030H,030H,030H,030H
-l7cb9h:
-	defb	030H
+	defm	'0000000'
 g1_HISCR:	; HIGH-SCORE
-	defb	030H,030H,032H,033H,035H,030H,030H
+	defm	'0023500'
 g1_OLDHSC:	; OLD HIGH-SCORE
-	defb	030H,030H,030H,030H,030H,030H
-l7cc7h:
-	defb	030H
+	defm	'0000000'
 g1_S20:	; TABLES FOR ADDING SCORES
-	defb	030H,030H,030H,030H,030H,032H,030H
-g1_S50:
-	defb	030H,030H,030H,030H,030H,035H,030H
-g1_S100:
-	defb	030H,030H,030H,030H,031H,030H,030H
-g1_S750:
-	defb	030H,030H,030H,030H,037H,035H,030H
-g1_S1500:
-	defb	030H,030H,030H,031H,035H,030H,030H
+	defm	'0000020'
+	defm	'0000050'
+	defm	'0000100'
+	defm	'0000750'
+	defm	'0001500'
 g1_NUMPLY:	; NUMBER OF PLAYERS
 	defb	000H
 g1_CRNPLY:	; CURRENT PLAYER PLAYING
@@ -3176,24 +3208,30 @@ g1_NUMSH2:	; NUMBER OF SHIPS PLY2
 ;== CLEAR ALL POINTERS FOR SPRITES ==
 g1_CLRSPR:	; CLEAR SCB
 	ld hl,mvs_SCB
-	ld de,l5dfdh
+	ld de,mvs_SCB+1
 	ld bc,0010dh
 	ld (hl),000h
 	ldir
 	ld hl,mvs_SMT
-	ld de,l5f47h
+	ld de,mvs_SMT+1
 	ld bc,0009fh
 	ld (hl),000h
 	ldir
 	ld hl,mvs_AST
-	ld de,l5f0bh
+	ld de,mvs_AST+1
 	ld bc,0003bh
 	ld (hl),000h
 	ldir
 	ret	
 ;== EXTENTION FOR SET ROUTINE ==
 g1_BUFSET:
-	defb	0F6H,03CH,057H,0EBH,011H,080H,009H,019H,0EBH,0C9H
+	or 03ch
+	ld d,a	
+	ex de,hl	
+	ld de,0980h
+	add hl,de	
+	ex de,hl	
+	ret	
 ;== SET FRAME WHERE 'HL' POINTS TO ==
 g1_SETFRM:
 	ld (hl),0bfh
@@ -3220,7 +3258,7 @@ g1_LDTWC:
 	push de	
 	push bc	
 	push af	
-	jp l6567h
+	jp mvs_LDTXT_CONT
 ;== CLEAR BUFFER ==
 g1_CLRBUF:
 	ld hl,ext_BUFFE
@@ -3271,16 +3309,16 @@ g1_ADDSCR:
 	push de	
 	push bc	
 	push af	
-	ld hl,l7cc7h
+	ld hl,g1_S20-1
 	ld de,00007h
 g1_ADDSC1:
 	add hl,de	
 	djnz g1_ADDSC1
-	ld de,l7cb2h
+	ld de,g1_SCRE1+6
 	dec a	
 	push af	
 	jr z,g1_ADDSC2
-	ld de,l7cb9h
+	ld de,g1_SCRE2+6
 g1_ADDSC2:	; ADD 7 DIGITS
 	ld b,007h
 g1_ADDSC3:
@@ -3386,7 +3424,7 @@ g1_FLS1:
 	djnz g1_FLS1
 	jr g1_RESHS
 g1_RESPL2:	; RESET SCORE PLAYER 2
-	ld hl,l7cabh
+	ld hl,g1_SCORE+63
 	ld b,007h
 g1_FLS2:
 	ld a,(hl)	
@@ -3399,8 +3437,8 @@ g1_RESHS:	; RESET HIGH-SCORE
 	ld a,(g1_FLSHS)
 	or a	
 	jp z,g1_FLSSTP
-	ld hl,l7c87h
-	ld de,l7c88h
+	ld hl,g1_SCORE+27
+	ld de,g1_SCORE+28
 	ld (hl),020h
 	ld bc,0000ah
 	ldir
@@ -3415,7 +3453,7 @@ g1_SETSCR:	; SET SCORE
 	jr nz,g1_SETPL2
 g1_SETPL1:	; SET SCORE PLAYER 1
 	ld hl,g1_SCORE
-	ld de,l7c6dh
+	ld de,g1_SCORE+1
 	ld bc,0000fh
 	ld (hl),020h
 	ldir
@@ -3449,8 +3487,8 @@ g1_FLS6:
 	djnz g1_FLS6
 	jr g1_SETHS
 g1_SETPL2:	; SET SCORE PLAYER 2
-	ld hl,l7c9bh
-	ld de,l7c9ch
+	ld hl,g1_SCORE+47
+	ld de,g1_SCORE+48
 	ld bc,0000fh
 	ld (hl),020h
 	ldir
@@ -3465,8 +3503,8 @@ g1_FLS7:
 	dec hl	
 	ld b,001h
 g1_FLS8:
-	ld hl,l7cb9h
-	ld de,l7cabh
+	ld hl,g1_SCRE2+6
+	ld de,g1_SCORE+63
 g1_FLS9:
 	ld a,(hl)	
 	ld (de),a	
@@ -3498,7 +3536,7 @@ g1_SETH1:	; FIND FIRST DIGIT <> 0
 	dec hl	
 	ld b,001h
 g1_SETH2:	; TRANSFER SCORE
-	ld de,l7c89h
+	ld de,g1_SCORE+29
 g1_SETH3:
 	ld a,(hl)	
 	ld (de),a	
@@ -3529,7 +3567,7 @@ g1_INISCR:
 	push bc	
 	push af	
 	ld hl,g1_SCORE
-	ld de,l7c6dh
+	ld de,g1_SCORE+1
 	ld (hl),020h
 	ld bc,0003fh
 	ldir
@@ -3545,14 +3583,38 @@ g1_INISCR:
 	push af	
 	jp g1_SETPL1
 g1_INISC1:	; TWO PLAYERS?
-	defb	03AH,0EBH,07CH,03DH,028H,00BH,021H,03DH,07FH,0E5H,0E5H,0D5H,0C5H,0F5H,0C3H,09CH
-	defb	07EH
+	ld a,(g1_NUMPLY)
+	dec a	
+	jr z,g1_INISC2
+	ld hl,g1_INISC2
+	push hl	
+	push hl	
+	push de	
+	push bc	
+	push af	
+	jp g1_SETPL2
 g1_INISC2:	; RESET POINTER
-	defb	021H,000H,03CH,022H,0F6H,07EH,03AH,0ECH,07CH,03DH,011H,0BAH,07CH,021H,0ACH,07CH
-	defb	028H,003H,021H,0B3H,07CH
+	ld hl,03c00h
+	ld (g1_FLSSP1+1),hl
+	ld a,(g1_CRNPLY)
+	dec a	
+	ld de,g1_HISCR
+	ld hl,g1_SCRE1
+	jr z,g1_INISC3
+	ld hl,g1_SCRE2
 g1_INISC3:
-	defb	0CDH,0E4H,07DH,0EEH,001H,032H,004H,07FH,0AFH,032H,003H,07FH,03EH,004H,032H,002H
-	defb	07FH,0F1H,0C1H,0D1H,0E1H,0C9H
+	call g1_CMPSCR
+	xor 001h
+	ld (g1_FLSHS),a
+	xor a	
+	ld (g1_FLSBF2),a
+	ld a,004h
+	ld (g1_FLSBF1),a
+	pop af	
+	pop bc	
+	pop de	
+	pop hl	
+	ret	
 ;== RESET ALL BOMBS ==
 g1_RESBMB:
 	push hl	
@@ -3586,29 +3648,53 @@ g1_RESB3:
 	ret	
 ;== MOVE ALL BOMBS ==
 g1_MOVBMB:
-	defb	0E5H,0F5H,02AH,0D8H,07FH,07CH,0B5H,028H,009H,03AH,0D9H,07FH,03DH,03DH,03DH,032H
-	defb	0D9H,07FH
+	push hl	
+	push af	
+	ld hl,(g1_BMBLEF)
+	ld a,h	
+	or l	
+	jr z,g1_MOVB1
+	ld a,(g1_BMBLEF+1)
+	dec a	
+	dec a	
+	dec a	
+	ld (g1_BMBLEF+1),a
 g1_MOVB1:
-	defb	02AH,0DAH,07FH,07CH,0B5H,028H,009H,03AH,0DBH,07FH,03CH,03CH,03CH,032H,0DBH,07FH
+	ld hl,(g1_BMBRIG)
+	ld a,h	
+	or l	
+	jr z,g1_MOVB2
+	ld a,(g1_BMBRIG+1)
+	inc a	
+	inc a	
+	inc a	
+	ld (g1_BMBRIG+1),a
 g1_MOVB2:
-	defb	02AH,0DCH,07FH,07CH,0B5H,028H,015H,03AH,0DCH,07FH,0B7H,028H,009H,03DH,028H,006H
-	defb	03DH,032H,0DCH,07FH,020H,006H
+	ld hl,(g1_BMBUP)
+	ld a,h	
+	or l	
+	jr z,g1_MOVB4
+	ld a,(g1_BMBUP)
+	or a	
+	jr z,g1_MOVB3
+	dec a	
+	jr z,g1_MOVB3
+	dec a	
+	ld (g1_BMBUP),a
+	jr nz,g1_MOVB4
 g1_MOVB3:	; RESET BOMB UP
-	defb	021H,000H,000H,022H,0DCH,07FH
+	ld hl,00000h
+	ld (g1_BMBUP),hl
 g1_MOVB4:
-	defb	0F1H,0E1H,0C9H
+	pop af	
+	pop hl	
+	ret	
 g1_BMBLEF:	; LEFT BOMB
-	defb	000H
-l7fd9h:
-	defb	000H
+	defw	0
 g1_BMBRIG:	; RIGHT BOMB
-	defb	000H
-l7fdbh:
-	defb	000H
+	defw	0
 g1_BMBUP:	; FORWARD BOMB
-	defb	000H
-l7fddh:
-	defb	000H
+	defw	0
 ;== MOVE SCREEN ==
 g1_MOVSCR:
 	push hl	
@@ -3624,92 +3710,311 @@ g1_MOVSCR:
 	ld hl,mvs_ERSSP
 	ld (mvs_ERSAS2+1),hl
 	ld b,01dh
-	ld hl,l5e05h
+	ld hl,mvs_SCB+9
 	jp mvs_SETAS1
 g1_MOV:
-	defb	006H,01DH,021H,006H,05EH,011H,00DH,05EH
+	ld b,01dh
+	ld hl,mvs_SCB+00ah
+	ld de,mvs_SCB+011h
 g1_ERSHIT:	; RESET ALL DESTROYED SHIPS
-	defb	0C5H,01AH,03CH,020H,002H,036H,000H
+	push bc	
+	ld a,(de)
+	inc a	
+	jr nz,g1_ERSHT1
+	ld (hl),000h
 g1_ERSHT1:	; NEXT SCB
-	defb	001H,009H,000H,009H,0EBH,009H,0EBH,0C1H,010H,0EFH,0CDH,068H,07FH,0CDH,09EH,081H
-	defb	0CDH,0FDH,07DH,0CDH,097H,07FH,02AH,0D8H,07FH,07CH,0B5H,028H,039H,0CDH,02CH,062H
-	defb	028H,008H,021H,000H,000H,022H,0D8H,07FH,018H,02CH
+	ld bc,0009h
+	add hl,bc	
+	ex de,hl	
+	add hl,bc	
+	ex de,hl	
+	pop bc	
+	djnz g1_ERSHIT
+	call g1_RESBMB
+	call g1_DOWN
+	call g1_FLSHSC
+	call g1_MOVBMB
+	ld hl,(g1_BMBLEF)
+	ld a,h	
+	or l	
+	jr z,g1_BR
+	call mvs_POINT
+	jr z,g1_BL1
+	ld hl,00000h
+	ld (g1_BMBLEF),hl
+	jr g1_BR
 g1_BL1:
-	defb	0CDH,01CH,062H,025H,0CDH,02CH,062H,0CCH,01CH,062H,028H,00CH,024H
-l803eh:
-	defb	0CDH,024H,062H,021H,000H,000H,022H,0D8H,07FH,018H,014H
+	call mvs_SET
+	dec h	
+	call mvs_POINT
+	call z,mvs_SET
+	jr z,g1_BL2
+	inc h	
+	call mvs_RESET
+	ld hl,00000h
+	ld (g1_BMBLEF),hl
+	jr g1_BR
 g1_BL2:
-	defb	025H,0CDH,02CH,062H,028H,00EH,024H,0CDH,024H,062H,024H,0CDH,024H,062H,021H,000H
-	defb	000H,022H,0D8H,07FH
+	dec h	
+	call mvs_POINT
+	jr z,g1_BR
+	inc h	
+	call mvs_RESET
+	inc h	
+	call mvs_RESET
+	ld hl,00000h
+	ld (g1_BMBLEF),hl
 g1_BR:
-	defb	02AH,0DAH,07FH,07CH,0B5H,028H,039H,0CDH,02CH,062H,028H,008H,021H,000H,000H,022H
-	defb	0DAH,07FH,018H,02CH
+	ld hl,(g1_BMBRIG)
+	ld a,h	
+	or l	
+	jr z,g1_BU
+	call mvs_POINT
+	jr z,g1_BR1
+	ld hl,00000h
+	ld (g1_BMBRIG),hl
+	jr g1_BU
 g1_BR1:
-	defb	0CDH,01CH,062H,024H,0CDH,02CH,062H,0CCH,01CH,062H,028H,00CH,025H,0CDH,024H,062H
-	defb	021H,000H,000H,022H,0DAH,07FH,018H,014H
+	call mvs_SET
+	inc h	
+	call mvs_POINT
+	call z,mvs_SET
+	jr z,g1_BR2
+	dec h	
+	call mvs_RESET
+	ld hl,00000h
+	ld (g1_BMBRIG),hl
+	jr g1_BU
 g1_BR2:
-	defb	024H,0CDH,02CH,062H,028H,00EH,025H,0CDH,024H,062H,025H,0CDH,024H,062H,021H,000H
-	defb	000H,022H,0DAH,07FH
+	inc h	
+	call mvs_POINT
+	jr z,g1_BU
+	dec h	
+	call mvs_RESET
+	dec h	
+	call mvs_RESET
+	ld hl,00000h
+	ld (g1_BMBRIG),hl
 g1_BU:
-	defb	02AH,0DCH,07FH,07CH,0B5H,028H,03AH,0CDH,02CH,062H,028H,008H,021H,000H,000H,022H
-	defb	0DCH,07FH,018H,02DH
+	ld hl,(g1_BMBUP)
+	ld a,h	
+	or l	
+	jr z,g1_MOV0
+	call mvs_POINT
+	jr z,g1_BU1
+	ld hl,00000h
+	ld (g1_BMBUP),hl
+	jr g1_MOV0
 g1_BU1:
-	defb	0CDH,01CH,062H,02BH,0CDH,02CH,062H,028H,00CH,023H,0CDH,024H,062H,021H,000H,000H
-	defb	022H,0DCH,07FH,018H,018H
+	call mvs_SET
+	dec hl	
+	call mvs_POINT
+	jr z,g1_BU2
+	inc hl	
+	call mvs_RESET
+	ld hl,00000h
+	ld (g1_BMBUP),hl
+	jr g1_MOV0
 g1_BU2:
-	defb	0CDH,01CH,062H,023H,023H,0CDH,02CH,062H,028H,00EH,02BH,0CDH,024H,062H,02BH,0CDH
-	defb	024H,062H,021H,000H,000H,022H,0DCH,07FH
+	call mvs_SET
+	inc hl	
+	inc hl	
+	call mvs_POINT
+	jr z,g1_MOV0
+	dec hl	
+	call mvs_RESET
+	dec hl	
+	call mvs_RESET
+	ld hl,00000h
+	ld (g1_BMBUP),hl
 g1_MOV0:	; TIME TO ALTER SPRITES?
-	defb	03AH,09DH,081H,03DH,032H,09DH,081H,020H,008H,03EH,002H,032H,09DH,081H,0CDH,0E1H
-	defb	061H
+	ld a,(g1_MVBF3)
+	dec a	
+	ld (g1_MVBF3),a
+	jr nz,g1_MOV1
+	ld a,002h
+	ld (g1_MVBF3),a
+	call mvs_ALTSP
 g1_MOV1:	; MOVE ALL SPRITES
-	defb	0CDH,04EH,061H,03AH,09AH,081H,03DH,032H,09AH,081H,020H,042H,03EH,006H,032H,09AH
-	defb	081H,021H,006H,05EH,011H,00DH,05EH,006H,01DH
+	call mvs_MOVASP
+	ld a,(g1_MVBF1)
+	dec a	
+	ld (g1_MVBF1),a
+	jr nz,g1_STDEL
+	ld a,006h
+	ld (g1_MVBF1),a
+	ld hl,mvs_SCB+00ah
+	ld de,mvs_SCB+011h
+	ld b,01dh
 g1_MVS:	; RESET SPRITES GOING OUT OF SCREEN
-	defb	0C5H,01AH,0FEH,031H,038H,006H,0FEH,064H,030H,002H,036H,000H
+	push bc	
+	ld a,(de)
+	cp 031h
+	jr c,g1_MVS0
+	cp 064h
+	jr nc,g1_MVS0
+	ld (hl),000h
 g1_MVS0:	; NEXT SCB
-	defb	001H,009H,000H,009H,0EBH,009H,0EBH,0C1H,010H,0EAH,02AH,09BH,081H,011H,000H,045H
+	ld bc,0009h
+	add hl,bc	
+	ex de,hl	
+	add hl,bc	
+	ex de,hl	
+	pop bc	
+	djnz g1_MVS
+	ld hl,(g1_MVBF2)
+	ld de,ext_BUFFE
 g1_MVS1:
-	defb	07EH,0B7H,028H,00CH,03DH,028H,01AH,03DH,028H,02AH,03DH,028H,034H,03DH,028H,014H
+	ld a,(hl)
+	or a	
+	jr z,g1_STOP
+	dec a	
+	jr z,g1_DLY
+	dec a	
+	jr z,g1_LIN
+	dec a	
+	jr z,g1_INISPR
+	dec a	
+	jr z,g1_BORD
 g1_STOP:	; FINISHED
-	defb	023H,022H,09BH,081H
+	inc hl	
+	ld (g1_MVBF2),hl
 g1_STOP1:
-	defb	0F1H,0C1H,0D1H,0E1H,0C9H
+	pop af	
+	pop bc	
+	pop de	
+	pop hl	
+	ret	
 g1_STDEL:	; STOP WITH A DELAY
-	defb	021H,046H,000H,0CDH,011H,067H,018H,0F3H
+	ld hl,0046h
+	call mvs_DELAY
+	jr g1_STOP1
 g1_DLY:
-	defb	023H,018H,0DCH
+	inc hl	
+	jr g1_MVS1
 g1_BORD:	; DRAW BORDER AT SIDES OF BUFFER
-	defb	03EH,0BFH,01EH,000H,012H,01EH,03FH,012H,013H,012H,01EH,07FH,012H,023H,018H,0CCH
+	ld a,0bfh
+	ld e,000h
+	ld (de),a
+	ld e,03fh
+	ld (de),a
+	inc de	
+	ld (de),a
+	ld e,07fh
+	ld (de),a
+	inc hl	
+	jr g1_MVS1
 g1_LIN:	; DRAW LINE
-	defb	023H,05EH,023H,046H,023H,07EH,023H
+	inc hl	
+	ld e,(hl)
+	inc hl	
+	ld b,(hl)
+	inc hl	
+	ld a,(hl)
+	inc hl	
 g1_LIN1:	; DRAW LINE
-	defb	012H,013H,010H,0FCH,018H,0BFH
+	ld (de),a
+	inc de	
+	djnz g1_LIN1
+	jr g1_MVS1
 g1_INISPR:
-	defb	0E5H,0D5H,021H,006H,05EH,011H,009H,000H,006H,01DH
+	push hl	
+	push de	
+	ld hl,mvs_SCB+00ah
+	ld de,0009h
+	ld b,01dh
 g1_INI1:
-	defb	07EH,0B7H,028H,003H,019H,010H,0F9H
+	ld a,(hl)
+	or a	
+	jr z,g1_INI2
+	add hl,de	
+	djnz g1_INI1
 g1_INI2:	; SETUP SCB
-	defb	02BH,0E5H,0C1H,0D1H,0E1H,023H,07EH,002H,003H,03EH,001H,002H,003H,023H,07EH,002H
-	defb	023H,003H,07AH,002H,003H,07EH,002H,0AFH,003H,002H,003H,002H,003H,002H,003H,002H
-	defb	023H,0C3H,024H,081H
+	dec hl	
+	push hl	
+	pop bc	
+	pop de	
+	pop hl	
+	inc hl	
+	ld a,(hl)
+	ld (bc),a
+	inc bc	
+	ld a,001h
+	ld (bc),a
+	inc bc	
+	inc hl	
+	ld a,(hl)
+	ld (bc),a
+	inc hl	
+	inc bc	
+	ld a,d	
+	ld (bc),a
+	inc bc	
+	ld a,(hl)
+	ld (bc),a
+	xor a	
+	inc bc	
+	ld (bc),a
+	inc bc	
+	ld (bc),a
+	inc bc	
+	ld (bc),a
+	inc bc	
+	ld (bc),a
+	inc hl	
+	jp g1_MVS1
 g1_MVBF1:	; STATUS OF LAND
 	defb	000H
 g1_MVBF2:	; POINTER TO LAND
-	defb	000H,000H
+	defw	0
 g1_MVBF3:	; POINTER FOR ASTSP
 	defb	000H
 ;** SHIFT SCREEN ONE DOWN **
 g1_DOWN:
-	defb	021H,000H,049H,011H,0C0H,048H,006H,010H
+	ld hl,ext_BUFFE+0400h
+	ld de,ext_BUFFE+03c0h
+	ld b,010h
 g1_D1:
-	defb	0C5H,006H,040H
+	push bc	
+	ld b,040h
 g1_D2:
-	defb	01AH,0CBH,03FH,0CBH,03FH,0CBH,03FH,0CBH,03FH,0E6H,003H,0F6H,080H,04FH,07EH,0CBH
-	defb	027H,0CBH,027H,0E6H,03CH,0B1H,077H,013H,023H,010H,0E5H,0AFH,001H,080H,000H,0EDH
-	defb	042H,0EBH,0EDH,042H,0EBH,0C1H,010H,0D5H,021H,000H,045H,006H,040H
+	ld a,(de)
+	srl a	
+	srl a	
+	srl a	
+	srl a	
+	and 003h
+	or 080h
+	ld c,a	
+	ld a,(hl)
+	sla a	
+	sla a	
+	and 03ch
+	or c	
+	ld (hl),a
+	inc de	
+	inc hl	
+	djnz g1_D2
+	xor a	
+	ld bc,0080h
+	sbc hl,bc
+	ex de,hl	
+	sbc hl,bc
+	ex de,hl	
+	pop bc	
+	djnz g1_D1
+	ld hl,ext_BUFFE
+	ld b,040h
 g1_D3:
-	defb	07EH,0CBH,027H,0CBH,027H,0E6H,03CH,0F6H,080H,077H,023H,010H,0F3H,0C9H
+	ld a,(hl)
+	sla a	
+	sla a	
+	and 03ch
+	or 080h
+	ld (hl),a
+	inc hl	
+	djnz g1_D3
+	ret	
 ;======================================
 ;= PLAY GAME FOR CURRENT PLAYER UNTIL =
 ;= ONE SHIP IS DESTROYED, OR PLAYER   =
@@ -3828,8 +4133,8 @@ g2_RSB:	; CLEAR BUFF2
 	call g2_SETBB2
 	call mvs_MOVASP
 	call mvs_MOVASP
-	ld hl,l5e06h
-	ld de,l5e0ch
+	ld hl,mvs_SCB+10
+	ld de,mvs_SCB+16
 	ld b,01dh
 g2_RESS1:	; SPRITE OUT OF SCREEN?
 	ld a,(de)	
@@ -3856,8 +4161,8 @@ g2_RESS3:
 	ex de,hl	
 	pop bc	
 	djnz g2_RESS1
-	ld hl,l5e0ch
-	ld de,l5e06h
+	ld hl,mvs_SCB+16
+	ld de,mvs_SCB+10
 	ld b,01dh
 g2_SETRIG:
 	ld a,(de)	
@@ -3902,8 +4207,8 @@ g2_COPRIG:
 	ld (hl),080h
 	ldir
 	call g2_SETBB2
-	ld hl,l5e0ch
-	ld de,l5e06h
+	ld hl,mvs_SCB+16
+	ld de,mvs_SCB+10
 	ld b,01dh
 g2_SETLEF:
 	ld a,(de)	
@@ -3948,13 +4253,43 @@ g2_COPBF2:
 	ld de,g2_BUFF1
 	ld bc,03c40h
 	exx	
-	defb	001H,0C0H,003H
+	ld bc,003c0h
 g2_COPSCR:
-	defb	0D9H,01AH,0B6H,002H,023H,013H,003H,0D9H,00BH,078H,0B1H,020H,0F3H,0CDH,0E1H,061H
-	defb	0CDH,015H,085H,03AH,0FDH,05DH,047H,03AH,002H,05EH,0B7H,03EH,005H,028H,001H,03CH
+	exx	
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl	
+	inc de	
+	inc bc	
+	exx	
+	dec bc	
+	ld a,b	
+	or c	
+	jr nz,g2_COPSCR
+	call mvs_ALTSP
+	call g2_KEYMOV
+	ld a,(mvs_SCB+001h)
+	ld b,a	
+	ld a,(mvs_SCB+006h)
+	or a	
+	ld a,005h
+	jr z,g2_SHIP1
+	inc a	
 g2_SHIP1:	; FIND SUB-SPRITE
-	defb	0CDH,0E6H,05FH,0EDH,05BH,0FEH,05DH,0CDH,017H,060H,03AH,04BH,060H,032H,00FH,070H
-	defb	0B7H,0C0H,02AH,000H,0A0H,07EH,032H,00FH,070H,0B7H,0C8H,0C3H,096H,082H
+	call mvs_FNDSPR
+	ld de,(mvs_SCB+002h)
+	call mvs_SETSSP
+	ld a,(mvs_SETBUF)
+	ld (g1_DESTRY),a
+	or a	
+	ret nz	
+	ld hl,(g2_MOVBF1)
+	ld a,(hl)
+	ld (g1_DESTRY),a
+	or a	
+	ret z	
+	jp g2_LOOP
 ;== SET SPRITE WHERE HL POINTS TO ==
 g2_SETSPR:
 	push hl	
@@ -3978,7 +4313,7 @@ g2_SETSPR:
 	ld c,(hl)	
 	push de	
 	ld de,00006h
-	ld hl,l5f04h
+	ld hl,mvs_AST-6
 g2_SETSP1:	; FIND KIND OF SUB-SPRITE
 	add hl,de	
 	djnz g2_SETSP1
@@ -4057,55 +4392,175 @@ g2_TSTHT2:	; RESET BOMB
 	ret	
 ;== FIXED TABLES ==
 g2_PLNSCB:	; PLAYER'S PLANE
-	defb	001H,001H,0C7H,03DH,001H,000H,000H,012H,016H
+	defb	1,1	; Alteration table, kind of sub-sprite
+	defw	15815	; Screen location
+	defb	1	; Movement table
+	defb	0,0	; Movement index, alteration index
+	defb	18,22	; X, Y coordinates
 g2_ASTFIX:	; FIXED AST
-	defb	005H,006H,000H,000H,000H,000H,00BH,000H,000H,000H,000H,000H,00CH,000H,000H,000H
-	defb	000H,000H,00DH,000H,000H,000H,000H,000H,015H,016H,000H,000H,000H,000H,019H,01AH
-	defb	000H,000H,000H,000H,011H,012H,013H,014H,000H,000H
+	defb	5,6
+	defw	0,0
+	defb	11,0
+	defw	0,0
+	defb	12,0
+	defw	0,0
+	defb	13,0
+	defw	0,0
+	defb	21,22
+	defw	0,0
+	defb	25,26
+	defw	0,0
+	defb	17,18,19,20
+	defw	0
 g2_SMTFIX:	; FIXED SMT
-	defb	005H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	004H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	001H,004H,001H,004H,007H,004H,007H,004H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	001H,004H,007H,004H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	004H,004H,001H,004H,004H,004H,007H,004H,007H,004H,001H,004H,000H,000H,000H,000H
-	defb	007H,007H,007H,007H,004H,004H,001H,001H,001H,001H,000H,000H,000H,000H,000H,000H
+;-- TABLE 1 --
+	defb	5,0
+	defw	0,0,0,0,0,0,0
+;-- TABLE 2 --
+	defb	4,0
+	defw	0,0,0,0,0,0,0
+;-- TABLE 3 --
+	defb	1,4,1,4,7,4,7,4
+	defw	0,0,0,0
+;-- TABLE 4 --
+	defb	1,4,7,4
+	defw	0,0,0,0,0,0
+;-- TABLE 5 --
+	defb	4,4,1,4,4,4,7,4
+	defb	7,4,1,4
+	defw	0,0
+;-- TABLE 6 --
+	defb	7,7,7,7,4,4,1,1
+	defb	1,1
+	defw	0,0,0
 ;== MOVE PLAYER'S PLANE IF REQUIRED ==
 g2_KEYMOV:
-	defb	0E5H,0D5H,0F5H,03AH,040H,038H,0E6H,07FH,0FEH,040H,028H,01EH,0FEH,020H,028H,02DH
-	defb	0FEH,010H,028H,03CH,0FEH,008H,028H,041H,0FEH,028H,028H,04DH,0FEH,048H,028H,059H
-	defb	0FEH,030H,028H,065H,0FEH,050H,028H,06AH,018H,071H
+	push hl	
+	push de	
+	push af	
+	ld a,(03840h)
+	and 07fh
+	cp 040h
+	jr z,g2_RIG
+	cp 020h
+	jr z,g2_LEF
+	cp 010h
+	jr z,g2_DOW
+	cp 008h
+	jr z,g2_UP
+	cp 028h
+	jr z,g2_UPLEF
+	cp 048h
+	jr z,g2_UPRIG
+	cp 030h
+	jr z,g2_DOWLEF
+	cp 050h
+	jr z,g2_DOWRIG
+	jr g2_KEYMV0
 g2_RIG:
-	defb	03AH,003H,05EH,0FEH,064H,028H,06AH,03EH,001H,016H,006H,0CDH,0FBH,060H,0CDH,0FBH
-	defb	060H,018H,05EH
+	ld a,(mvs_SCB+007h)
+	cp 064h
+	jr z,g2_KEYMV0
+	ld a,001h
+	ld d,006h
+	call mvs_MOVGR
+	call mvs_MOVGR
+	jr g2_KEYMV0
 g2_LEF:
-	defb	03AH,003H,05EH,0FEH,004H,028H,057H,03EH,001H,016H,004H,0CDH,0FBH,060H,0CDH,0FBH
-	defb	060H,018H,04BH
+	ld a,(mvs_SCB+007h)
+	cp 004h
+	jr z,g2_KEYMV0
+	ld a,001h
+	ld d,004h
+	call mvs_MOVGR
+	call mvs_MOVGR
+	jr g2_KEYMV0
 g2_DOW:
-	defb	03EH,001H,016H,002H,0CDH,0FBH,060H,018H,042H
+	ld a,001h
+	ld d,002h
+	call mvs_MOVGR
+	jr g2_KEYMV0
 g2_UP:
-	defb	03AH,004H,05EH,0FEH,004H,028H,03BH,03EH,001H,016H,008H,0CDH,0FBH,060H,018H,032H
+	ld a,(mvs_SCB+008h)
+	cp 004h
+	jr z,g2_KEYMV0
+	ld a,001h
+	ld d,008h
+	call mvs_MOVGR
+	jr g2_KEYMV0
 g2_UPLEF:
-	defb	03AH,004H,05EH,0FEH,004H,028H,0CDH,03EH,001H,016H,008H,0CDH,0FBH,060H,018H,0C4H
+	ld a,(mvs_SCB+008h)
+	cp 004h
+	jr z,g2_LEF
+	ld a,001h
+	ld d,008h
+	call mvs_MOVGR
+	jr g2_LEF
 g2_UPRIG:
-	defb	03AH,004H,05EH,0FEH,004H,028H,0AAH,03EH,001H,016H,008H,0CDH,0FBH,060H,018H,0A1H
+	ld a,(mvs_SCB+008h)
+	cp 004h
+	jr z,g2_RIG
+	ld a,001h
+	ld d,008h
+	call mvs_MOVGR
+	jr g2_RIG
 g2_DOWLEF:
-	defb	03EH,001H,016H,002H,0CDH,0FBH,060H,018H,0ABH
+	ld a,001h
+	ld d,002h
+	call mvs_MOVGR
+	jr g2_LEF
 g2_DOWRIG:
-	defb	03EH,001H,016H,002H,0CDH,0FBH,060H,018H,08FH
+	ld a,001h
+	ld d,002h
+	call mvs_MOVGR
+	jr g2_RIG
 g2_KEYMV0:	; FIRE MISSILE?
-	defb	03AH,040H,038H,0CBH,07FH,028H,03DH,03AH,0FEH,085H,0B7H,020H,03BH,02AH,003H,05EH
-	defb	07DH,06CH,067H,024H,024H,02DH,02DH,02DH,0EDH,05BH,0D6H,086H,07AH,0B3H,020H,005H
-	defb	022H,0D6H,086H,018H,018H
+	ld a,(03840h)
+	bit 7,a
+	jr z,g2_KEYMV4
+	ld a,(g2_KEYBUF)
+	or a	
+	jr nz,g2_KEYMV5
+	ld hl,(mvs_SCB+007h)
+	ld a,l	
+	ld l,h	
+	ld h,a	
+	inc h	
+	inc h	
+	dec l	
+	dec l	
+	dec l	
+	ld de,(g2_BMB1)
+	ld a,d	
+	or e	
+	jr nz,g2_KEYMV1
+	ld (g2_BMB1),hl
+	jr g2_KEYMV3
 g2_KEYMV1:	; BOMB2 OCCUPIED?
-	defb	0EDH,05BH,0D8H,086H,07AH,0B3H,020H,005H,022H,0D8H,086H,018H,00BH
+	ld de,(g2_BMB2)
+	ld a,d	
+	or e	
+	jr nz,g2_KEYMV2
+	ld (g2_BMB2),hl
+	jr g2_KEYMV3
 g2_KEYMV2:	; BOMB3 OCCUPIED?
-	defb	0EDH,05BH,0DAH,086H,07AH,0B3H,020H,00AH,022H,0DAH,086H
+	ld de,(g2_BMB3)
+	ld a,d	
+	or e	
+	jr nz,g2_KEYMV4
+	ld (g2_BMB3),hl
 g2_KEYMV3:	; SET FLAG FOR NEW MISSILE
-	defb	03EH,001H,032H,0FEH,085H,018H,004H
+	ld a,001h
+	ld (g2_KEYBUF),a
+	jr g2_KEYMV5
 g2_KEYMV4:	; RESET FLAG FOR LAST MISSILE
-	defb	0AFH,032H,0FEH,085H
+	xor a	
+	ld (g2_KEYBUF),a
 g2_KEYMV5:
-	defb	0F1H,0D1H,0E1H,0C3H,0DCH,0ABH
+	pop af	
+	pop de	
+	pop hl	
+	jp g1_ABRSCN
 g2_KEYBUF:	; FLAG FOR <SPACE BAR>
 	defb	000H
 ;== SET BOMBS IN BUFF1 ==
@@ -4176,7 +4631,6 @@ g2_SETB4:
 	ret	
 g2_SETB5:
 	xor a	
-l865dh:
 	ld a,00ah
 	sbc a,b	
 	jr z,g2_SETB4
@@ -4268,11 +4722,11 @@ g2_MOVB3:
 	pop hl	
 	ret	
 g2_BMB1:	; COORDINATES FOR BOMB1
-	defb	000H,000H
+	defw	0
 g2_BMB2:	; COORDINATES FOR BOMB2
-	defb	000H,000H
+	defw	0
 g2_BMB3:	; COORDINATES FOR BOMB3
-	defb	000H,000H
+	defw	0
 g2_FLGB1:	; FLAG FOR BOMB1
 	defb	000H
 g2_FLGB2:	; FLAG FOR BOMB2
@@ -4281,11 +4735,18 @@ g2_FLGB3:	; FLAG FOR BOMB3
 	defb	000H
 ;== EXTENTION FOR SET ROUTINE ==
 g2_BUFSET:
-	defb	0F6H,03CH,057H,0EBH,0EDH,05BH,0EAH,086H,019H,0EBH,0C9H
+	or 03ch
+	ld d,a	
+	ex de,hl	
+	ld de,(g2_BUFOFF)
+	add hl,de	
+	ex de,hl	
+	ret	
 g2_BUFOFF:	; OFFSET FOR COORDINATES
-	defb	000H,000H
+	defw	0
 ;== BUFFER THAT CONTAINS ALL INFORMATION FOR THE LANDSHAPE ==
 g2_LAND:
+; GAME2/ASM: DEFS 6272; initialized landscape data from missile.cmd.
 	defb	08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H
 	defb	08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H
 	defb	08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H,08FH,0B0H
@@ -4315,7 +4776,6 @@ g2_LAND:
 	defb	08EH,0B0H,0C3H,008H,005H,046H,08CH,08EH,0B0H,046H,086H,08EH,0B0H,045H,0A0H,046H
 	defb	081H,08EH,09AH,045H,098H,08DH,09AH,045H,086H,04BH,0A0H,08CH,09AH,044H,0A0H,045H
 	defb	081H,08BH,08CH,044H,098H,08BH,08CH,042H,0A0H,043H,0AAH,044H
-l88b8h:
 	defb	081H,08BH,08CH,042H,08CH,08BH,08CH,042H,08CH,08BH,086H,042H,08CH,04AH,0A8H,08BH
 	defb	081H,042H,08CH,048H,0A0H,049H,0AAH,08AH,081H,042H,08CH,088H,086H,042H,08CH,088H
 	defb	083H,042H,08CH,088H,083H,042H,08CH,088H,083H,042H,08CH,088H,083H,0C4H,005H,002H
@@ -4497,7 +4957,6 @@ l88b8h:
 	defb	048H,090H,089H,082H,044H,0A4H,048H,0A0H,089H,081H,044H,098H,088H,0B0H,044H,08CH
 	defb	048H,090H,089H,082H,044H,0A4H,048H,0A0H,089H,081H,044H,090H,045H,082H,048H,090H
 	defb	089H,082H,045H,089H,089H,083H,045H,090H
-l9400h:
 	defb	046H,082H,089H,083H,046H,089H,089H,089H,046H,0A4H,089H,0A4H,046H,098H,08AH,089H
 	defb	046H,086H,08AH,08CH,046H,089H,08AH,0A4H,046H,08CH,04AH,090H,08BH,082H,046H,0A4H
 	defb	08BH,083H,046H,090H,047H,082H,08BH,089H,047H,089H,08BH,0A4H,047H,08CH,04BH,090H
@@ -4558,7 +5017,6 @@ l9400h:
 	defb	044H,083H,087H,08CH,043H,0A0H,044H,081H,087H,0A4H,043H,090H,044H,082H,047H,090H
 	defb	088H,082H,044H,089H,047H,0A0H,088H,081H,044H,08CH,087H,098H,044H,0A4H,087H,0A4H
 	defb	044H,0B0H,047H,090H,088H,082H,044H,090H,045H,082H,088H,083H,045H,083H,088H,083H
-l97c0h:
 	defb	045H,089H,088H,083H,045H,08CH,088H,089H,045H,0A4H,088H,0A4H,045H,0B0H,048H,090H
 	defb	089H,082H,045H,0B0H,089H,089H,045H,090H,046H,082H,089H,08CH,046H,089H,089H,08CH
 	defb	046H,0A4H,089H,0A4H,046H,098H,049H,090H,08AH,082H,046H,086H,08AH,083H,046H,083H
@@ -4747,7 +5205,7 @@ g2_CALPS1:
 g2_SPRITE:	; INITIALIZE SPRITE
 	push hl	
 	push bc	
-	ld hl,l5e06h
+	ld hl,mvs_SCB+10
 	ld de,00009h
 	ld b,01dh
 g2_FDSPR:	; FIND EMPTY SCB
@@ -4791,7 +5249,7 @@ g2_FOUNDS:
 	inc hl	
 	jr g2_MOVLP1
 g2_MOVBF1:	; POINTER TO LAND
-	defb	000H,000H
+	defw	0
 ;======================================
 ;= PLAY GAME FOR CURRENT PLAYER UNTIL =
 ;= ONE SHIP IS DESTROYED, OR PLAYER   =
@@ -4808,8 +5266,8 @@ g3_DIMEN3:	; PLAY GAME3
 	ld a,(g1_DESTRY)
 	or a	
 	call z,g3_GMESTP
-	ld hl,l7c66h
-	ld de,l5f2eh
+	ld hl,g1_ASTFIX_REINIT
+	ld de,mvs_AST+36
 	ld bc,00006h
 	ldir
 	ret	
@@ -4849,7 +5307,7 @@ g3_DIME2:	; CLEAR SPRITE TABLES
 	ld bc,00018h
 	ldir
 	ld hl,g3_ASTFX1
-	ld de,l5f2eh
+	ld de,mvs_AST+36
 	ld bc,00005h
 	ldir
 	ld a,040h
@@ -4915,8 +5373,8 @@ g3_LOOP:	; DELAY FOR BOMBS
 	ld a,d	
 	or e	
 	call z,mvs_DELAY
-	ld hl,l5e06h
-	ld de,l5e0bh
+	ld hl,mvs_SCB+10
+	ld de,mvs_SCB+15
 	ld b,01dh
 g3_RESS1:
 	dec hl	
@@ -4952,7 +5410,7 @@ g3_SETAL1:	; INITIALIZE NEW ALIEN
 	cp 014h
 	jr nc,g3_SETAL1
 	push af	
-	ld hl,l5e0fh
+	ld hl,mvs_SCB+19
 	ld de,00009h
 g3_SETAL2:
 	dec a	
@@ -4996,7 +5454,7 @@ g3_SETAL4:	; FIND POSSIBLE COORDINATES
 	call nz,g3_INIBMB
 	call g3_COPYBF
 	call g2_SETBB1
-	ld hl,l5e05h
+	ld hl,mvs_SCB+9
 	ld de,00009h
 	ld b,01dh
 g3_SHIP1:
@@ -5006,16 +5464,16 @@ g3_SHIP1:
 	call g3_SETBAL
 	call g1_BFSCR
 	call g3_MOVBAL
-	ld a,(l5dfdh)
+	ld a,(mvs_SCB+1)
 	ld b,a	
-	ld a,(l5e02h)
+	ld a,(mvs_SCB+6)
 	or a	
 	ld a,001h
 	jr z,g3_SHIP2
 	inc a	
 g3_SHIP2:
 	call mvs_FNDSPR
-	ld de,(l5dfeh)
+	ld de,(mvs_SCB+2)
 	call mvs_SETSSP
 	ld a,(mvs_SETBUF)
 	ld (g1_DESTRY),a
@@ -5025,7 +5483,7 @@ g3_SHIP2:
 	ld a,(g3_COUNT)
 	or a	
 	jp nz,g3_LOOP
-	ld a,(l5e06h)
+	ld a,(mvs_SCB+10)
 	ld (g1_DESTRY),a
 	or a	
 	jp nz,g3_LOOP
@@ -5111,11 +5569,11 @@ g3_SETBA2:	; RESET BOMB
 	ld (de),a	
 	ret	
 g3_BAL1:	; BOMB ALIEN 1
-	defb	000H,000H
+	defw	0
 g3_BAL2:	; BOMB ALIEN 2
-	defb	000H,000H
+	defw	0
 g3_BAL3:	; BOMB ALIEN 3
-	defb	000H,000H
+	defw	0
 ;== INITIALIZE BOMB FOR ALIEN ==
 g3_INIBMB:
 	push de	
@@ -5170,7 +5628,7 @@ g3_FNDCO2:	; NO COORDINATE FOUND
 	pop de	
 	ret	
 g3_FNDCO3:	; GET COORDINATE FROM PLAYER
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	dec a	
 	dec a	
 	ld c,006h
@@ -5186,7 +5644,7 @@ g3_FNDCO5:	; RESET STACK
 	ld a,006h
 	sub b	
 	ld b,a	
-	ld hl,l5debh
+	ld hl,mvs_SCB-17
 	ld de,00024h
 g3_FNDCO6:
 	add hl,de	
@@ -5271,8 +5729,7 @@ g3_GST2:
 	call mvs_DELAY
 	jp mvs_DELAY
 g3_TEXT8:
-	defb	020H,020H,020H,020H,020H,059H,04FH,055H,020H,064H,069H,064H,020H,069H,074H,020H
-	defb	020H,020H,020H,020H,020H
+	defm	'     YOU did it      '
 ;== CALCULATE POSITION FOR ALIEN ==
 g3_GETPOS:	; POINTERS TO FIRST ALIEN
 	ld hl,04614h
@@ -5331,7 +5788,7 @@ g3_SETSPR:
 	ld c,(hl)	
 	push de	
 	ld de,00006h
-	ld hl,l5f04h
+	ld hl,mvs_AST-6
 g3_SETSP1:	; FIND KIND OF SUB-SPRITE
 	add hl,de	
 	djnz g3_SETSP1
@@ -5416,14 +5873,14 @@ g3_SETBB4:
 	push de	
 	push bc	
 	push af	
-	ld hl,l9400h
+	ld hl,g3_BUFF4-15360
 	jp g2_SETB11
 ;== RESET BOMBS IN BUFF4 ==
 g3_RESBB4:
 	push hl	
 	push bc	
 	push af	
-	ld hl,l9400h
+	ld hl,g3_BUFF4-15360
 	jp g2_RESB11
 ;== SET BOMBS IN BUFF5 ==
 g3_SETBB5:
@@ -5433,7 +5890,7 @@ g3_SETBB5:
 	ld a,0afh
 	ld (g2_SETB5),a
 	ld hl,00a3eh
-	ld (l865dh),hl
+	ld (g2_SETB5+1),hl
 	pop af	
 	pop hl	
 	ret	
@@ -5445,18 +5902,23 @@ g3_SETB5:
 	ld a,0c3h
 	ld (g2_SETB5),a
 	ld hl,g3_SETB
-	ld (l865dh),hl
-	ld hl,l97c0h
+	ld (g2_SETB5+1),hl
+	ld hl,g3_BUFF5-15360
 	jp g2_SETB11
 g3_SETB:	; DESTROY SHIELD A LITTLE BIT
-	defb	006H,001H,03AH,0ECH,07CH,0CDH,086H,07DH,0CDH,024H,062H,0AFH,03EH,00AH,0C3H,05FH
-	defb	086H
+	ld b,001h
+	ld a,(g1_CRNPLY)
+	call g1_ADDSCR
+	call mvs_RESET
+	xor a	
+	ld a,00ah
+	jp g2_SETB6
 ;== RESET BOMBS IN BUFF5 ==
 g3_RESBB5:
 	push hl	
 	push bc	
 	push af	
-	ld hl,l97c0h
+	ld hl,g3_BUFF5-15360
 	jp g2_RESB11
 ;== MOVE LANDSCAPE ONE POSITION ==
 g3_MOVLND:
@@ -5513,7 +5975,7 @@ g3_MOV2:
 	or a	
 	jr nz,g3_MOVSTP
 	ld hl,g3_ALNSCB
-	ld de,l5e05h
+	ld de,mvs_SCB+9
 	ld bc,00009h
 	ldir
 g3_MOVSTP:
@@ -5530,33 +5992,67 @@ g3_COPYBF:
 	push af	
 	ld bc,003c0h
 	exx	
-	defb	021H,000H,0D0H,011H,0C0H,0D3H,001H,080H,045H
+	ld hl,g3_BUFF4
+	ld de,g3_BUFF5
+	ld bc,g2_BUFF1
 g3_COPY1:
-	defb	01AH,0B6H,002H,023H,013H,003H,0D9H,00BH,078H,0B1H,0D9H,020H,0F3H,0D9H,0F1H,0C1H
-	defb	0D1H,0E1H,0C9H
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl	
+	inc de	
+	inc bc	
+	exx	
+	dec bc	
+	ld a,b	
+	or c	
+	exx	
+	jr nz,g3_COPY1
+	exx	
+	pop af	
+	pop bc	
+	pop de	
+	pop hl	
+	ret	
 g3_COUNT:	; COUNTDOWN FOR LANDSHAPE
 	defb	000H
 g3_POIBF2:	; POINTER TO BUFF2
-	defb	000H,000H
+	defw	0
 g3_POIBF3:	; POINTER TO BUFF3
-	defb	000H,000H
+	defw	0
 ;== FIXED TABLES ==
 g3_ALNSCB:	; "BIG-ALIEN"'S SCB
-	defb	002H,006H,071H,046H,002H,000H,000H,000H,000H
+	defb	2,6
+	defw	g2_BUFF1+241
+	defb	2
+	defw	0,0
 g3_MANSCB:	; PLAYER'S SCB
-	defb	001H,001H,0C7H,03DH,001H,000H,000H,012H,016H
+	defb	1,1	; Alteration table, kind of sub-sprite
+	defw	15815	; Screen location
+	defb	1	; Movement table
+	defb	0,0	; Movement index, alteration index
+	defb	18,22	; X, Y coordinates
 g3_ASTFIX:	; FIXED AST
-	defb	001H,000H,002H,000H,000H,000H,007H,008H,009H,00AH,00AH,009H,008H,007H,000H,000H
-	defb	000H,000H,00EH,00FH,010H,000H,000H,000H
+	defb	1,0,2,0
+	defw	0
+	defb	7,8,9,10,10,9,8,7
+	defw	0,0
+	defb	14,15,16,0
+	defw	0
 g3_ASTFX1:
-	defb	011H,012H,011H,012H,000H
+	defb	17,18,17,18,0
 g3_SMTFIX:	; FIXED SMT
-	defb	005H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
-	defb	002H,002H,002H,002H,002H,002H,002H,002H,002H,002H,002H,002H,002H,008H,008H,008H
-	defb	008H,008H,008H,008H,008H,008H,008H,008H,008H,008H,000H,001H,000H,002H,000H,000H
-	defb	000H
+	defb	5,0
+	defw	0,0,0,0,0,0,0
+	defb	2,2,2,2,2,2,2,2
+	defb	2,2,2,2,2,8,8,8
+	defb	8,8,8,8,8,8,8,8
+	defb	8,8,0
+; GAME3/ASM reserves six bytes here; the current image initializes them.
+	defb	1,0,2,0,0,0
 ;** INFORMATION FOR THE LANDSHAPE **
 g3_SHAPE1:	; POINTER TO SHAPE1
+; GAME3/ASM: DEFS 371, with SHAPE2 at SHAPE1+288; initialized graphics.
 	defb	08BH,0B3H,0B3H,0B3H,0B3H,0B3H,0B3H,0B3H,0B3H,0B3H,0B3H,0B3H,083H,083H,083H,083H
 	defb	083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H
 	defb	083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H,083H
@@ -5607,7 +6103,7 @@ g3_KEYMOV:
 	jr z,g3_DOWRIG
 	jp g3_KEYMV1
 g3_RIG:
-	ld a,(l5e03h)
+	ld a,(mvs_SCB+7)
 	cp 01eh
 	jp z,g3_KEYMV0
 	ld a,001h
@@ -5616,7 +6112,7 @@ g3_RIG:
 	call mvs_MOVGR
 	jr g3_KEYMV0
 g3_LEF:
-	ld a,(l5e03h)
+	ld a,(mvs_SCB+7)
 	cp 004h
 	jr z,g3_KEYMV0
 	ld a,001h
@@ -5625,7 +6121,7 @@ g3_LEF:
 	call mvs_MOVGR
 	jr g3_KEYMV0
 g3_DOW:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 028h
 	jr z,g3_KEYMV0
 	ld a,001h
@@ -5633,7 +6129,7 @@ g3_DOW:
 	call mvs_MOVGR
 	jr g3_KEYMV0
 g3_UP:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 005h
 	jr z,g3_KEYMV0
 	ld a,001h
@@ -5641,7 +6137,7 @@ g3_UP:
 	call mvs_MOVGR
 	jr g3_KEYMV0
 g3_UPLEF:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 005h
 	jr z,g3_LEF
 	ld a,001h
@@ -5649,7 +6145,7 @@ g3_UPLEF:
 	call mvs_MOVGR
 	jr g3_LEF
 g3_UPRIG:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 005h
 	jr z,g3_RIG
 	ld a,001h
@@ -5657,7 +6153,7 @@ g3_UPRIG:
 	call mvs_MOVGR
 	jr g3_RIG
 g3_DOWLEF:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 028h
 	jr z,g3_LEF
 	ld a,001h
@@ -5665,7 +6161,7 @@ g3_DOWLEF:
 	call mvs_MOVGR
 	jr g3_LEF
 g3_DOWRIG:
-	ld a,(l5e04h)
+	ld a,(mvs_SCB+8)
 	cp 028h
 	jr z,g3_RIG
 	ld a,001h
@@ -5675,7 +6171,7 @@ g3_DOWRIG:
 g3_KEYMV0:
 	ld a,(g3_KEYBLK)
 	xor 002h
-	ld (l5e02h),a
+	ld (mvs_SCB+6),a
 	ld (g3_KEYBLK),a
 g3_KEYMV1:	; FIRE MISSILE?
 	ld a,(03840h)
@@ -5684,7 +6180,7 @@ g3_KEYMV1:	; FIRE MISSILE?
 	ld a,(g3_KEYBUF)
 	or a	
 	jr nz,g3_KEYMV6
-	ld hl,(l5e03h)
+	ld hl,(mvs_SCB+7)
 	ld a,l	
 	ld l,h	
 	ld h,a	
@@ -5724,7 +6220,7 @@ g3_KEYBUF:	; FLAG FOR <SPACE BAR>
 	defb	000H
 g3_KEYBLK:	; BLOCK FOR MOVEMENT
 	defb	000H
-la810h:
+ext_SAVEHS:
 	push hl	
 	push de	
 	push bc	
@@ -5733,7 +6229,7 @@ la810h:
 	ld l,000h
 	ld e,008h
 	ld d,002h
-	ld bc,l6a00h
+	ld bc,mvs_HISCORE_POS
 	call ext_WRITE
 	or a	
 	jr nz,ext_ERR
@@ -5776,13 +6272,15 @@ ext_PNAA1:
 	add a,037h
 	jr ext_PNAA2
 ext_TEXT:
-	defb	040H,000H,044H,069H,073H,06BH,02DH,065H,072H,072H,06FH,072H,020H,03DH,000H,000H
-	defb	000H
+	defw	64
+	defm	'Disk-error ='
+	defb	0
+	defw	0
 entry_point:
-	ld a,(l6ad0h)
+	ld a,(mvs_HISCORE_TAB)
 	ld (ext_BUFFER),a
-	ld hl,l6ad2h
-	ld de,la8a3h
+	ld hl,mvs_HISCORE_1
+	ld de,ext_BUFFER+1
 	ld bc,ext_TRYS
 	ldir
 	inc hl	
@@ -5803,106 +6301,63 @@ ext_SETS1:
 	ldir
 	jp int_SCR1
 ext_BUFFER:
+	defw	0,0,0
+	defb	0
+	defb	0,1,0,3,0	; Drive 0
+	defb	1,2,0,3,0	; Drive 1
+	defb	2,4,0,3,0	; Drive 2
+	defb	3,8,0,3,0	; Drive 3
+	defw	0
+	defw	0
 	defb	000H
-la8a3h:
-	defb	000H,000H,000H,000H,000H,000H
-ext_DCT:
-	defb	000H,001H,000H,003H,000H,001H,002H,000H,003H,000H,002H,004H,000H,003H,000H,003H
-	defb	008H,000H,003H,000H
-ext_BUFF:
-	defb	000H,000H
-ext_TSQ:
-	defb	000H,000H
-ext_TRIES:
-	defb	000H
-ext_SAVER:
-	defb	000H,000H
-ext_PROT:
+	defw	0
 	defb	03EH,0A9H,018H,002H
 ext_WRITE:
 	xor a	
 	ret	
-ext_WR1:
 	defb	0E5H,021H,012H,000H,018H,006H
-ext_READ:
 	defb	03EH,088H,0E5H,021H,01AH,002H
-ext_TASK:
 	defb	022H,09AH,0A9H,0EDH,043H,0BDH,0A8H,0EDH,053H,0BFH,0A8H,032H,093H,0A9H,0E1H,0CDH
 	defb	019H,0AAH,03EH,003H,032H,0C1H,0A8H,03EH,0D0H,032H,0ECH,037H,0CDH,0F7H,0A8H,018H
 	defb	017H
-ext_GETDCT:
 	defb	0C5H,0E5H,045H,021H,0A9H,0A8H
-ext_ZZ4:
 	defb	004H,005H,020H,006H,0E5H,0FDH,0E1H,0E1H,0C1H,0C9H
-ext_ZYX:
 	defb	011H,005H,000H,019H,005H,018H,0EFH
-ext_Q31:
 	defb	0CDH,016H,0A9H,036H,0D0H,07BH,0B7H,0C9H
-ext_TASK1:
 	defb	021H,0ECH,037H,0CDH,0EAH,0A9H,0FDH,0CBH,002H,076H,028H,006H
-ext_NRER:
 	defb	01EH,027H,001H
-ext_WPD:
 	defb	01EH,00FH,0C9H
-ext_TH3:
 	defb	0FDH,0CBH,002H,046H,020H,01EH,03EH,060H,0FDH,0B6H,003H,006H,050H
-ext_FGN:
 	defb	0CDH,0EAH,0A9H,077H,0CDH,011H,0AAH,0CBH,056H,020H,004H,010H,0F3H,018H,0DEH
-ext_II5:
 	defb	0FDH,0CBH,002H,0C6H,0FDH,036H,004H,000H
-ext_TH5:
 	defb	03AH,093H,0A9H,0FEH,088H,028H,00AH,0CBH,076H,020H,0CEH,0FDH,0CBH,002H,066H,020H
 	defb	0C8H
-ext_TH6:
 	defb	0EDH,05BH,0BFH,0A8H,0EDH,053H,0EEH,037H,036H,0D0H,0FDH,07EH,004H,032H,0EDH,037H
 	defb	0CDH,0EAH,0A9H,03EH,010H,0FDH,0B6H,003H,077H,0CDH,00CH,0AAH
-ext_JPZ:
 	defb	0CDH,0EAH,0A9H,0CBH,046H,020H,0F9H
-ext_VBX:
 	defb	03AH,0EDH,037H,0FDH,077H,004H
-ext_REDO:
 	defb	036H,0D0H,0EDH,04BH,0BDH,0A8H
-ext_REO1:
 	defb	011H,0EFH,037H,0CDH,0EAH,0A9H
-ext_ISSUE:
 	defb	036H,000H,0CDH,00CH,0AAH
-ext_IOLOO:
 	defb	00AH,018H,004H
-ext_XFR:
 	defb	012H,000H,003H,00AH
-ext_DIO2:
 	defb	0CBH,04EH,020H,0F8H,0CBH,046H,028H,008H,0CBH,04EH,020H,0F0H,0CBH,07EH,028H,0F0H
-ext_ENDP:
 	defb	07EH,047H
-ext_RNAL:
 	defb	007H,0DAH,022H,0A9H,007H,038H,017H,007H,038H,014H,078H,01EH,000H,0E6H,01CH,0C8H
-ext_RNALY:
 	defb	021H,0C1H,0A8H,035H,078H,028H,007H,0FDH,0CBH,002H,086H,0C3H,016H,0A9H
-ext_ERROR:
 	defb	03AH,093H,0A9H,0FEH,088H,078H,020H,003H,01EH,003H,001H
-ext_ERR2:
 	defb	01EH,00BH,00FH,00FH,00FH,0D8H,01CH,00FH,0D8H,01CH,00FH,0D8H,01CH,00FH,0D8H,01CH
 	defb	0C9H
-ext_SELECT:
 	defb	0F5H,07EH,0F5H,0FDH,07EH,001H,032H,0E0H,037H,0F1H,007H,038H,002H
-ext_JJJ:
 	defb	0F1H,0C9H
-ext_JKQ:
 	defb	0C5H,001H,060H,08CH,0FDH,0CBH,002H,06EH,020H,002H,006H,046H
-ext_XPI:
 	defb	0CDH,060H,000H,0C1H,0F1H,018H,0DEH
-ext_DELAY:
 	defb	0DDH,0E3H,0DDH,0E3H,0C9H
-ext_WAIT:
 	defb	0CDH,00CH,0AAH
-ext_WA2:
 	defb	0CBH,046H,0C8H,018H,0FBH
-ext_FPUSHX:
 	defb	022H,0C2H,0A8H,0E3H,022H,033H,0AAH,0D5H,0C5H,0FDH,0E5H,0DDH,0E5H,0D9H,0E5H,0D5H
 	defb	0C5H,0D9H,021H,035H,0AAH,0E5H,02AH,0C2H,0A8H
-ext_FPVEC:
 	defb	0C3H,000H,000H
-ext_FPOP:
 	defb	0D9H,0C1H,0D1H,0E1H,0D9H,0DDH,0E1H,0FDH,0E1H,0C1H,0D1H,0E1H,0C9H
 ext_TTFRM:
 	ld hl,(int_POIFRM)
@@ -5911,7 +6366,7 @@ ext_TTFRM:
 	ld a,h	
 	or l	
 	call z,ext_FRAME
-	jp l6ce6h
+	jp int_TTFRM_CONT
 ext_FRAME:
 	ld hl,00032h
 	ld (int_POIFRM),hl
@@ -6044,21 +6499,29 @@ ext_ZZ1:
 	ld a,009h
 	ld (mvs_SMT),a
 	ld a,007h
-	ld (l5f56h),a
+	ld (mvs_SMT+16),a
 	xor a	
-	ld (l5f47h),a
-	ld (l5f57h),a
+	ld (mvs_SMT+1),a
+	ld (mvs_SMT+17),a
 	ld a,01eh
 	ld (ext_COUNT),a
 	ld a,096h
 	ld (ext_COUNT1),a
 	ld hl,00000h
-	jp l6f35h
+	jp g1_KEYSCN_INIT
 ext_FIXSCB:
-	defb	001H,003H,0E0H,046H,001H,000H,000H,000H,000H,002H,004H,0D3H,046H,002H,000H,000H
-	defb	000H,000H
+	defb	1,3
+	defw	ext_BUFFE+480
+	defb	1
+	defw	0,0
+	defb	2,4
+	defw	ext_BUFFE+467
+	defb	2
+	defw	0,0
 ext_FIXAST:
-	defb	007H,008H,009H,00AH,000H,000H,019H,01AH,000H
+	defb	7,8,9,10
+	defw	0
+	defb	25,26,0
 ext_COUNT:
 	defb	000H
 ext_COUNT1:
@@ -6070,7 +6533,7 @@ ext_ZZ2:
 	dec a	
 	ld (ext_COUNT1),a
 	ld a,(03810h)
-	jp nz,l6f3ah
+	jp nz,g1_KEYSCN_LOOP
 	ld a,096h
 	ld (ext_COUNT1),a
 	call mvs_ERSASP
@@ -6084,7 +6547,7 @@ ext_ZZ2:
 ext_LOOP3:
 	call mvs_MOVASP
 	call mvs_SETASP
-	ld hl,l6bb8h
+	ld hl,mvs_TEXT7+2
 	ld de,0470eh
 ext_LOOP1:
 	ld a,(hl)	
@@ -6106,7 +6569,7 @@ ext_LOOP2:
 	pop bc	
 	pop hl	
 	ld a,(03810h)
-	jp nz,l6f3ah
+	jp nz,g1_KEYSCN_LOOP
 	ld a,03ch
 	ld (ext_COUNT),a
 	ld a,(mvs_SMT)
@@ -6119,15 +6582,15 @@ ext_LOOP2:
 ext_SPR1:
 	ld (mvs_SMT),a
 	ld a,c	
-	ld (l5f56h),a
+	ld (mvs_SMT+16),a
 	ld a,(03810h)
-	jp l6f3ah
-ext_ZZ3:
-	defb	0CDH,0EBH,0ABH,0C3H,083H,076H
+	jp g1_KEYSCN_LOOP
+	call ext_ADD
+	jp g1_ABRSCN
 ext_ZZ5:
 	call ext_ADD
 	ld a,(ext_BUFCOM)
-	jp l758bh
+	jp g1_KEYMOV_CONT
 ext_ADD:
 	push bc	
 	push af	
@@ -6208,7 +6671,7 @@ ext_GETNEX:
 	pop hl	
 	ret	
 ext_POIATM:
-	defb	000H,000H
+	defw	0
 ext_ATMFLG:
 	defb	000H
 ext_BUFCOM:
@@ -6219,21 +6682,40 @@ ext_SETATM:
 	ld hl,ext_INIATM
 	ld (g1_DIMEN1+1),hl
 	ld a,002h
-	jp l6f3ah
+	jp g1_KEYSCN_LOOP
 ext_GMEOVR:
 	ld a,(ext_ATMFLG)
 	or a	
 	jr nz,ext_KEY1
 	jp g1_GMEOVR
 ext_INIATM:
-	defb	0CDH,032H,065H,0E6H,003H,021H,0BEH,0ACH,0B7H,028H,00CH,023H,023H,03DH,028H,007H
-	defb	023H,023H,03DH,028H,002H,023H,023H
+	call mvs_RANDOM
+	and 003h
+	ld hl,ext_ATM+1
+	or a
+	jr z,ext_INIA1
+	inc hl
+	inc hl
+	dec a
+	jr z,ext_INIA1
+	inc hl
+	inc hl
+	dec a
+	jr z,ext_INIA1
+	inc hl
+	inc hl
 ext_INIA1:
-	defb	07EH,032H,077H,0ACH,023H,07EH,032H,078H,0ACH,0C3H,00EH,074H
-ext_CLEARS:
+	ld a,(hl)
+	ld (ext_POIATM),a
+	inc hl
+	ld a,(hl)
+	ld (ext_POIATM+1),a
+	jp g1_DIME2
 	defb	000H,000H,000H,000H,000H,000H
 ext_ATM:
-	defb	000H,0C6H,0ACH,04CH,0ADH,00DH,0AEH,01BH,0AFH,000H,000H,000H,000H,000H,000H,000H
+	defb	000H
+	defw	ext_ATM+09h,ext_ATM+08fh,ext_ATM+0150h,ext_ATM+025eh
+	defb	000H,000H,000H,000H,000H,000H,000H
 	defb	000H,000H,000H,000H,000H,040H,040H,040H,040H,040H,040H,040H,040H,048H,048H,048H
 	defb	048H,048H,048H,048H,008H,008H,008H,008H,008H,008H,008H,008H,008H,008H,008H,008H
 	defb	008H,008H,008H,008H,008H,008H,000H,000H,000H,000H,000H,000H,000H,000H,020H,020H
