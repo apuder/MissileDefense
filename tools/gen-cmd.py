@@ -51,10 +51,35 @@ def main() -> None:
     if len(data) % 256 != 0:
         raise ValueError(f"binary size must be multiple of 256, got {len(data)}")
 
+    # Explicit assembler regions let constant high-RAM tables coexist with
+    # stage buffers and the stack without loading the zero-filled ORG gap.
+    symbol_map = {
+        parts[0]: int(parts[-1].rstrip("Hh"), 16)
+        for line in sym_lines if len(parts := line.split()) == 3 and parts[1] == "EQU"
+    }
+    regions = []
+    index = 0
+    while f"cmd_load_{index}_start" in symbol_map:
+        start = symbol_map[f"cmd_load_{index}_start"]
+        end = symbol_map[f"cmd_load_{index}_end"]
+        # Pasmo wraps a label immediately after FFFFh to zero. A final full
+        # RAM page still ends at the exclusive binary boundary 10000h.
+        if end == 0 and base + len(data) == 0x10000:
+            end = 0x10000
+        if start % 256 or end % 256 or not base <= start < end <= base + len(data):
+            raise ValueError(f"invalid CMD load region {start:04X}..{end:04X}")
+        if regions and start < regions[-1][1]:
+            raise ValueError("CMD load regions overlap")
+        regions.append((start, end))
+        index += 1
+    if not regions:
+        regions = [(base, base + len(data))]
+    if not any(start <= entry < end for start, end in regions):
+        raise ValueError("CMD entry point is outside load regions")
     out = b"".join(
-        bytes((0x01, 0x02, (base + page * 256) & 0xFF, ((base + page * 256) >> 8) & 0xFF))
-        + data[page * 256 : (page + 1) * 256]
-        for page in range(len(data) // 256)
+        bytes((0x01, 0x02, address & 0xFF, address >> 8))
+        + data[address-base:address-base+256]
+        for start, end in regions for address in range(start, end, 256)
     ) + bytes((0x02, 0x02, entry & 0xFF, (entry >> 8) & 0xFF))
 
     Path(args.out_path).write_bytes(out)

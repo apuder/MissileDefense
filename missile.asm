@@ -3,14 +3,117 @@
 ; Generated from current missile.cmd and historical module sources
 ; Data layouts cross-referenced against MOVSPR, INTRO, GAME1-3 and EXTENT.
 ; Current text, saved scores and initialized work areas are preserved.
+; GALAXY firing/hit and COSMIC destruction cassette effects are integrated.
+; Build with make: gen-gameplay-timing.py injects and verifies service calls.
+	if not defined SND_TIMING_GENERATED
+	.error Use make to generate and verify the gameplay sound timing
+	endif
 
-	org	05200h
+	org 05100h
+cmd_load_0_start:
+snd_instructions_image_start:
+; This page is above stage two's final background buffer and below sprites.
+; Arm the one-shot on every reveal, then return to the ordinary frame loop.
+snd_instructions_reveal:
+	call mvs_COPBUF
+	push hl
+	ld hl,snd_instructions_jingle
+	ld (int_S2+1),hl
+	pop hl
+	ret
+snd_instructions_jingle:
+	call snd_instructions_play
+	jp snd_instructions_reset
+snd_instructions_play:
+	push af
+	push bc
+	push de
+	push hl
+	ld hl,snd_instructions_idle
+	ld (int_S2+1),hl
+	ld hl,snd_instructions_wave
+	ld (snd_music_key_hook+1),hl
+	ld hl,snd_instructions_gap
+	ld (snd_music_gap_hook+1),hl
+	ld hl,snd_instructions_rest
+	ld (snd_intro_rest+1),hl
+	ld a,0c3h
+	ld (snd_intro_rest),a
+	ld a,05ah
+	ld (snd_music_high_count),a
+	call snd_instructions_init
+	call snd_stop
+	ld d,SND_INSTRUCTIONS_FIRST_HIGH
+	ld hl,snd_instructions_notes
+	jp snd_intro_note
+snd_instructions_reset:
+	push af
+	push hl
+	ld hl,snd_intro_key
+	ld (snd_music_key_hook+1),hl
+	ld hl,snd_stop
+	ld (snd_music_gap_hook+1),hl
+	ld hl,0780bh
+	ld (snd_intro_rest),hl
+	ld a,0b1h
+	ld (snd_intro_rest+2),a
+	ld a,059h
+	ld (snd_music_high_count),a
+	ld hl,SND_INSTRUCTIONS_IDLE_TICKS
+	ld (snd_border_delta),hl
+	pop hl
+	pop af
+	ret
+snd_instructions_quiet_work:
+	push bc
+	push de
+	push hl
+	call snd_instructions_key
+	ld de,(snd_border_delta)
+	ld hl,0
+	ld a,0
+	ld a,0
+	ld a,0
+	ld a,0 ; Match the 58-T musical delta calculation
+	jp snd_border_tick
+snd_border_wait:
+	bit 7,h
+	jp z,snd_border_pad_idle
+	ld de,SND_INSTRUCTIONS_FRAME_TICKS
+	add hl,de
+	ld (snd_border_timer),hl
+	ld a,(ext_ABL)
+	inc a
+	and 3
+	ld (ext_ABL),a
+	xor a
+	ld (snd_border_stage),a
+	ld (snd_border_remaining),a
+	ld hl,0
+	ld (snd_border_job_timer),hl
+	jp snd_border_pad_frame
+; Schedule small drawing jobs at about two milliseconds in both modes.
+snd_border_job_clock:
+	ld hl,(snd_border_job_timer)
+	or a
+	sbc hl,de
+	ld (snd_border_job_timer),hl
+	jp p,snd_border_pad_job_wait
+	ld de,SND_INSTRUCTIONS_JOB_TICKS
+	add hl,de
+	ld (snd_border_job_timer),hl
+	jp snd_border_job_ready
+	include "instructions-border-data.inc"
+snd_instructions_image_end:
+	defs (256 - ($ & 255)) & 255,0
+
+	org 05200h
 ext_TRYS:	equ 0x0003
 ext_BUFFE:	equ 0x4500
 g2_BUFF1:	equ 0x4580
 g2_BUFF2:	equ 0x4940
 g2_BUFF3:	equ 0x4d00
-g3_BUFF4:	equ 0xd000
+g3_BUFF4:	equ 0xf000
 g3_BUFF5:	equ g3_BUFF4+960
 int_STACK:	equ 0xf000
 
@@ -297,38 +400,7 @@ mvs_SMT:
 	defw	0,0,0,0
 	defs	9*16,0	; Remaining movement tables
 ;== FIND A SPRITE SEARCHING FROM 5200H ==
-mvs_FNDSPR:	; SAVE REGISTERS
-	push de	
-	push bc	
-	ld hl,lvl_data_start
-	ld d,000h
-mvs_FNDS1:	; COMPARE WITH DESIRED SPRITE
-	cp (hl)	
-	jr z,mvs_FNDS2
-	inc hl	
-	ld e,(hl)	
-	add hl,de	
-	jr mvs_FNDS1
-mvs_FNDS2:
-	inc hl	
-	inc hl	
-	ld a,(hl)	
-	push af	
-	inc hl	
-	inc hl	
-	inc hl	
-mvs_FNDS3:	; FIND SUB-SPRITE STORED IN 'B'
-	dec b	
-	jr z,mvs_FNDS4
-	ld e,(hl)	
-	add hl,de	
-	jr mvs_FNDS3
-mvs_FNDS4:	; SET 'HL' TO FIRST BYTE OF SPRITE
-	inc hl	
-	pop af	
-	pop bc	
-	pop de	
-	ret	
+; Routine relocated to immutable high RAM.
 ;== ERASE A SUB-SPRITE ON SCREEN ==
 mvs_ERSSP:
 	push hl	
@@ -345,7 +417,7 @@ mvs_SETSSP:
 	push de	
 	push bc	
 	push af	
-	ld bc,00000h
+	ld bc,000f6h
 	ld (mvs_ERSSP1),bc
 	xor a	
 	ld (mvs_SETBUF),a
@@ -370,9 +442,9 @@ mvs_SETSS2:	; SCREEN BYTE ALREADY OCCUPIED ?
 mvs_SETSS3:
 	pop af	
 	or (hl)	
-mvs_ERSSP1:	; ELSE DISPLAY BYTE
-	nop	
-	nop	
+mvs_ERSSP1:	; OR 0 and patched LD A,80h both take 7 T
+	or 000h
+
 	ld (hl),a	
 	inc hl	
 	inc de	
@@ -785,8 +857,7 @@ mvs_MASK3:
 	ld c,a	
 	ld a,d	
 l6257h:
-	or 03ch
-	ld d,a	
+	call mvs_direct_pixel
 	ld a,(de)	
 	or a	
 	jp m,mvs_MASK4
@@ -1248,7 +1319,7 @@ mvs_LDTXT:
 	push ix
 	ld ix,mvs_INTRO-5
 	ld a,(ix+025h)
-	ld ix,06bdfh
+	ld ix,int_SCR1+2
 	cp 050h
 	jr z,mvs_CPRGHT
 	ld (ix+014h),a
@@ -1284,15 +1355,17 @@ mvs_LDT3:
 	pop hl	
 	ret	
 ;== FILL SCREEN EITHER WITH 128,191 OR NOTHING ==
-;==      OR DO SOME FANCY STUFF WITH LINES     ==
+; Slow line-pattern effects are removed; only choices 0..2 are selected.
 mvs_PRSCR:
 	push af	
 mvs_PRS0:	; DO IT BY RANDOM
 	call mvs_RANDOM
 	and 00fh
-	cp 006h
+mvs_PRS_REDUCE:
+	cp 003h	; Map to choices 0..2 instead of retrying the ROM-dependent RNG
 	jr c,mvs_PRS01
-	jr mvs_PRS0
+	sub 003h
+	jr mvs_PRS_REDUCE ; At most five reductions, even if the RNG repeats forever
 mvs_PRS01:
 	or a	
 	jr nz,mvs_PRS1
@@ -1310,99 +1383,66 @@ mvs_PRS11:
 	pop af	
 	ret	
 mvs_PRS2:
-	dec a	
-	jr nz,mvs_PRS3
 	ld a,080h
 	jr mvs_PRS11
-mvs_PRS3:
-	dec a	
-	jr nz,mvs_PRS4
-	push hl	
-	push de	
-	push bc	
-	ld b,018h
-	ld hl,0002fh
-	ld d,07fh
-	ld e,000h
-	exx	
-	ld h,07fh
-	ld l,000h
-	ld de,002fh
-	exx	
-mvs_PRS31:
-	exx	
-	call mvs_SETLIN
-	dec de	
-	dec de	
-	exx	
-	call mvs_SETLIN
-	inc de	
-	inc de	
-	djnz mvs_PRS31
-mvs_PRS32:
-	ld hl,04e20h
-	call mvs_DELAY
-	pop bc	
-	pop de	
-	pop hl	
-	pop af	
-	ret	
-mvs_PRS4:
-	dec a	
-	jr nz,mvs_PRS5
-	push hl	
-	push de	
-	push bc	
-	ld d,07fh
-	ld e,02fh
-	ld hl,00000h
-	ld b,040h
-mvs_PRS41:
-	call mvs_SETLIN
-	ld a,h	
-	inc a	
-	inc a	
-	ld h,a	
-	ld a,d	
-	dec a	
-	dec a	
-	ld d,a	
-	djnz mvs_PRS41
-	ld hl,0002fh
-	ld d,07fh
-	ld e,000h
-	ld b,018h
-mvs_PRS42:
-	call mvs_SETLIN
-	dec hl	
-	dec hl	
-	inc de	
-	inc de	
-	djnz mvs_PRS42
-	jr mvs_PRS32
-mvs_PRS5:
-	push hl	
-	push de	
-	push bc	
-	ld h,07fh
-	ld l,000h
-	ld de,00000h
-	ld b,018h
-mvs_PRS51:
-	call mvs_SETLIN
-	inc de	
-	inc de	
-	djnz mvs_PRS51
-	ld de,0002fh
-	ld b,040h
-mvs_PRS52:
-	call mvs_SETLIN
-	ld a,d	
-	inc a	
-	inc a	
-	ld d,a	
-	djnz mvs_PRS52
-	jr mvs_PRS32
+; The random-reveal RNG is the unwrapped GALAXY 51D5h / COSMIC 610Dh
+; routine. COPY1 discards HL afterwards, so no save/restore is needed.
+; Keeping the native instruction path preserves its data-dependent rasp.
+snd_transition_random:
+	ld a,r
+	add a,c
+	rrca
+	ld l,a
+	and 002h
+	srl a
+	ld h,a
+	add a,(hl)
+	rrca
+	add a,(hl)
+	srl a
+	sub (hl)
+	add a,e
+	rrca
+	add a,c
+	ret
+; Native transition waveforms share the fast eight-step scroll renderer.
+; All setup precedes the first output; the interval records count every
+; graphics call as well as the delay path. The alternate registers hold the
+; copy pointers and are saved/restored by the BUFSCR scroll branches.
+snd_scroll_left_start:
+	ld hl,snd_scroll_left_shift
+	ld (snd_scroll_kind+1),hl
+	ld hl,snd_scroll_left_after_shift
+	ld (snd_scroll_boundary+1),hl
+	ld hl,snd_scroll_finish_left
+	ld (snd_scroll_finish+1),hl
+	ld hl,ext_BUFFE
+	ld (snd_scroll_source),hl
+	ld a,040h
+	ld (snd_scroll_chunks),a
+	exx
+	ld hl,03c08h
+	ld de,03c00h
+	exx
+	ld hl,snd_scroll_left_steps
+	jp snd_scroll_play
+snd_scroll_down_start:
+	ld hl,snd_scroll_down_shift
+	ld (snd_scroll_kind+1),hl
+	ld hl,snd_scroll_down_after_shift
+	ld (snd_scroll_boundary+1),hl
+	ld hl,snd_scroll_finish_down
+	ld (snd_scroll_finish+1),hl
+	ld hl,04900h
+	ld (snd_scroll_source),hl
+	ld a,038h
+	ld (snd_scroll_chunks),a
+	exx
+	ld hl,03f7fh
+	ld de,03fffh
+	exx
+	ld hl,snd_scroll_down_steps
+	jp snd_scroll_play
 ;== COPY BUFFER TO SCREEN BY RANDOM ==
 mvs_COPBUF:
 	push af	
@@ -1431,10 +1471,26 @@ mvs_BUFSC1:
 	call mvs_COPY1
 	jr mvs_BUFS10
 mvs_BUFSC2:
+	exx
+	push bc
+	push de
+	push hl
+	exx
 	call mvs_COPY2
-	jr mvs_BUFS10
+	jr snd_scroll_restore_alt
 mvs_BUFSC3:
+	exx
+	push bc
+	push de
+	push hl
+	exx
 	call mvs_COPY3
+snd_scroll_restore_alt:
+	exx
+	pop hl
+	pop de
+	pop bc
+	exx
 	jr mvs_BUFS10
 mvs_BUFS10:
 	pop iy
@@ -1448,11 +1504,13 @@ mvs_BUFS10:
 mvs_COPY1:	; BYTES TO COPY
 	ld bc,00400h
 mvs_COPY11:	; GET RANDOM NUMBER IN 'A'
-	call mvs_RANDOM
+	call snd_transition_random
 	ld e,a	
-	call mvs_RANDOM
+	call snd_transition_random
 	and 003h
 	ld d,a	
+	ld a,001h
+	out (0ffh),a
 mvs_COPY12:
 	ld hl,ext_BUFFE
 	add hl,de	
@@ -1460,6 +1518,10 @@ mvs_COPY12:
 	or a	
 	jr z,mvs_COPY13
 	ld (hl),000h
+	push af
+	ld a,002h
+	out (0ffh),a
+	pop af
 	ld hl,03c00h
 	add hl,de	
 	ld (hl),a	
@@ -1476,70 +1538,12 @@ mvs_COPY13:	; GET A DIFFERENT LOCATION
 	and 003h
 	ld d,a	
 	jr mvs_COPY12
-;** COPY2, SHIFT SCREEN TO THE LEFT **
+;** COPY2: EIGHT COLUMNS PER STEP, GALAXY ROW-REVEAL SOUND **
 mvs_COPY2:
-	ld hl,044ffh
-	ld b,040h
-mvs_COPY21:
-	push bc	
-	push hl	
-	ld hl,03c00h
-	ld de,00040h
-	ld b,010h
-mvs_COPY20:	; ERASE LEFT SIDE OF SCREEN
-	ld (hl),080h
-	add hl,de	
-	djnz mvs_COPY20
-	ld hl,03c01h
-	ld de,03c00h
-	ld bc,003ffh
-	ldir
-	pop hl	
-	inc hl	
-	push hl	
-	ld de,03c3fh
-	ld b,010h
-mvs_COPY22:
-	ld a,(hl)	
-	ld (de),a	
-	push bc	
-	ld bc,00040h
-	add hl,bc	
-	ex de,hl	
-	add hl,bc	
-	ex de,hl	
-	pop bc	
-	djnz mvs_COPY22
-	ld hl,007d0h
-	call mvs_DELAY
-	pop hl	
-	pop bc	
-	djnz mvs_COPY21
-	ret	
-;** COPY3, SHIFT SCREEN DOWN **
+	jp snd_scroll_left_start
+;** COPY3: TWO ROWS PER STEP, COSMIC CURTAIN SOUND **
 mvs_COPY3:
-	ld hl,04900h
-	ld b,010h
-mvs_COPY31:
-	push bc	
-	push hl	
-	ld hl,03fbfh
-	ld de,03fffh
-	ld bc,003c0h
-	lddr
-	pop hl	
-	ld bc,00040h
-	xor a	
-	sbc hl,bc
-	push hl	
-	ld de,03c00h
-	ldir
-	ld hl,00fa0h
-	call mvs_DELAY
-	pop hl	
-	pop bc	
-	djnz mvs_COPY31
-	ret	
+	jp snd_scroll_down_start
 ;== COPY 'A' INTO WHOLE BUFFER ==
 mvs_CPYBUF:
 	push hl	
@@ -1566,6 +1570,67 @@ mvs_DELAY1:
 	pop af	
 	pop hl	
 	ret	
+; Gameplay's active block copies yield between eight-byte groups. Reserving the
+; last byte lets the final LDI restore exactly the native LDIR flag result.
+mvs_timed_ldir:
+	push af
+	ld a,(snd_voice_active)
+	or a
+	jp z,mvs_copy_quiet ; @snd_quiet: no voice or clock can run inside this copy
+	pop af
+	push af
+	dec bc
+	ld a,b
+	or c
+	jp z,mvs_timed_copy_last
+mvs_timed_copy_prefix:
+	bit 0,c
+	jp z,mvs_timed_prefix_1
+	ldi
+mvs_timed_prefix_1:
+	bit 1,c
+	jp z,mvs_timed_prefix_2
+	ldi
+	ldi
+mvs_timed_prefix_2:
+	bit 2,c
+	jp z,mvs_timed_prefix_3
+	ldi
+	ldi
+	ldi
+	ldi
+mvs_timed_prefix_3:
+	bit 3,c
+	jp z,mvs_timed_prefix_done
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+mvs_timed_prefix_done:
+	ld a,b
+	or c
+	jp z,mvs_timed_copy_last
+mvs_timed_copy_bulk:
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ldi
+	ld a,b
+	or c
+	jp nz,mvs_timed_copy_bulk
+mvs_timed_copy_last:
+	inc bc ; Restore the reserved final byte before LDI decrements BC to zero
+	pop af
+	ldi
+	ret
 ;== MESSAGE FOR TICKERTAPE ==
 mvs_TEXT1:
 	defm	'Program written by Arno Puder / September 1983.'
@@ -1705,12 +1770,74 @@ mvs_TEXT7:
 	defm	'Enter number of players (1 or 2) ?'
 	defb	0	; String terminator
 	defw	0
+snd_scroll_play:
+	ld a,001h
+	ld (snd_scroll_level+1),a
+	out (0ffh),a
+	jp snd_scroll_next
+; For K=0: delta=16*N+140+P. For K>0, add sum(work T+33)-10.
+snd_scroll_next:
+	ld b,(hl)
+	inc hl
+	ld d,(hl)
+	inc hl
+	ld a,d
+	or a
+	jr z,snd_scroll_no_work
+snd_scroll_jobs:
+	call snd_scroll_work
+	dec d
+	jr nz,snd_scroll_jobs
+snd_scroll_no_work:
+	ld e,(hl)
+	inc hl
+	ld d,snd_scroll_pad_page / 256
+	push de
+snd_scroll_delay:
+	dec b
+	jr nz,snd_scroll_delay
+	ret
+snd_scroll_out:
+snd_scroll_level:
+	ld a,001h
+	xor 003h
+	ld (snd_scroll_level+1),a
+	out (0ffh),a
+	jp snd_scroll_next
+snd_scroll_last_out: ; Both references end on level 2; same 38 T as normal OUT
+	ld a,001h
+	xor 003h
+	ld (snd_scroll_level+1),a
+	out (0ffh),a
+snd_scroll_finish:
+	jp snd_scroll_finish_left
+snd_scroll_finish_left: ; JP 10 + padding 43 + RET 10 = native 63-T tail
+	ld b,002h
+snd_scroll_left_tail:
+	djnz snd_scroll_left_tail
+	ld a,000h
+	nop
+	nop
+	ret
+snd_scroll_finish_down: ; JP 10 + padding 609 + RET 10 = native 629-T tail
+	ld b,02dh
+snd_scroll_down_tail:
+	djnz snd_scroll_down_tail
+	ld b,000h
+	ld b,000h
+	nop
+	nop
+	ret
+
+; Code may relocate: self-modification targets use symbols.
 ;*********************************************
 ;== SUB-PROGRAM FOR THE INTRODUCTION SCREEN ==
 ;*********************************************
 int_SCR1:
-	di	
+	di
 	ld sp,int_STACK
+	call snd_async_stop
+	call snd_stop	; Also silence an animation aborted by the keyboard
 	ld hl,00001h
 	ld (int_POITT),hl
 	ld (int_POIFRM),hl
@@ -1783,7 +1910,7 @@ int_SCR2:
 	call mvs_PRSCR
 	ld hl,mvs_TEXT5
 	call mvs_LDTXT
-	call mvs_COPBUF
+	call snd_instructions_reveal
 	ld hl,ext_BUFFE
 	ld de,04501h
 	ld (hl),020h
@@ -1793,9 +1920,9 @@ int_SCR2:
 	ld (mvs_BUF0),hl
 	ld a,001h
 	ld (mvs_BUF2),a
-int_S2:	; FLASH FRAME, ADVANCE TICKERTAPE
-	call ext_TTFRM
-	ld hl,0003bh
+int_S2:	; Same border scheduler while and after the one-shot music
+	call snd_instructions_jingle
+	ld hl,0001eh
 	call mvs_DELAY
 	ld a,(03840h)
 	cp 002h
@@ -1826,6 +1953,7 @@ int_TTFRM_CONT:
 	ld a,h	
 	or l	
 	ret nz	
+int_TICK_RESET:
 	ld hl,000a0h
 	ld (int_POITT),hl
 	ld hl,(int_POITT1)
@@ -1949,127 +2077,18 @@ int_POIFRM:	; COUNTDOWN FOR FRAME
 int_FRMBUF:	; FLAG FOR FRAME
 	defb	000H
 ;== SUBROUTINE TO DRAW 'MISSILE DEFENSE' ON SCREEN ==
-int_DRAW:	; FIRST DRAW A LINE
-	ld h,075h
-	ld l,009h
-	ld b,069h
-int_D01:
-	call mvs_SET
-	push hl	
-	ld hl,002bch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop hl	
-	ld a,h	
-	dec a	
-	ld h,a	
-	djnz int_D01
-	ld hl,03cc6h
-	ld de,03cc7h
-	ld b,008h
-int_D02:
-	push bc	
-	push hl	
-	push de	
-	ld bc,00034h
-	ld (hl),083h
-	ldir
-	ld hl,01d4ch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop de	
-	pop hl	
-	push hl	
-	push de	
-	ld (hl),08fh
-	ld bc,00034h
-	ldir
-	ld hl,01d4ch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop de	
-	pop hl	
-	push hl	
-	push de	
-	ld (hl),0bfh
-	ld bc,00034h
-	ldir
-	ld hl,01d4ch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop de	
-	pop hl	
-	ld bc,00040h
-	add hl,bc	
-	ex de,hl	
-	add hl,bc	
-	ex de,hl	
-	pop bc	
-	djnz int_D02
-	ld hl,02710h
-	call mvs_DELAY
-	ld hl,int_SCRPIC+371
-	ld de,03e86h
-	ld b,008h
-int_D03:
-	push bc	
-	push hl	
-	push de	
-	ld b,035h
-int_D04:
-	ld a,(hl)	
-	or 00fh
-	ld (de),a	
-	inc hl	
-	inc de	
-	djnz int_D04
-	ld hl,01d4ch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop de	
-	pop hl	
-	push hl	
-	push de	
-	ld b,035h
-int_D05:
-	ld a,(hl)	
-	or 003h
-	ld (de),a	
-	inc hl	
-	inc de	
-	djnz int_D05
-	ld hl,01d4ch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop de	
-	pop hl	
-	push hl	
-	push de	
-	ld bc,00035h
-	ldir
-	ld hl,01d4ch
-	call mvs_DELAY
-	call int_KEYSCN
-	pop de	
-	pop hl	
-	ld bc,00035h
-	xor a	
-	sbc hl,bc
-	ex de,hl	
-	ld bc,00040h
-	sbc hl,bc
-	ex de,hl	
-	pop bc	
-	djnz int_D03
-	ret	
+int_DRAW:
+	call snd_splash_play
+	call snd_splash_restore
+	jp snd_intro_jingle
 ;== MOVE MAN AND PLANE ==
 int_MOVE:	; TIME TO MOVE PLANE OR MAN ?
 	ld hl,(int_COUMOV)
-	dec hl	
+	dec hl
 	ld (int_COUMOV),hl
 	ld a,h	
-	or l	
-	ret nz	
+	or l
+	ret nz
 	ld hl,0003ch
 	ld (int_COUMOV),hl
 	call mvs_ERSASP
@@ -2081,7 +2100,7 @@ int_MOVE:	; TIME TO MOVE PLANE OR MAN ?
 	jp mvs_SETASP
 int_MOVE1:
 	ld a,(int_FLGSPR)
-	or a	
+	or a
 	jr z,int_MOVE2
 	dec a	
 	ld (int_FLGSPR),a
@@ -2091,15 +2110,15 @@ int_MOVE1:
 	ldir
 	ld a,005h
 	ld (mvs_AST),a
-	inc a	
+	inc a
 	ld (mvs_AST+1),a
 	ld (mvs_SMT),a
-	xor a	
+	xor a
 	ld (mvs_AST+2),a
 	ld (mvs_SMT+1),a
-	ret	
+	ret
 int_MOVE2:	; INITIALIZE MAN SCB
-	inc a	
+	inc a
 	ld (int_FLGSPR),a
 	ld hl,int_MANSCB
 	ld de,mvs_SCB
@@ -2273,6 +2292,7 @@ g1_DESTRY:	; DESTROY FLAG
 	defb	000H
 ;== FLASH SCREEN AND DESTROY SHIP ==
 g1_DSTRSH:
+	call snd_async_stop
 	push hl	
 	push de	
 	push bc	
@@ -2292,7 +2312,9 @@ g1_DSTR1:
 	ld a,032h
 g1_DSTR2:
 	ld (g1_DSTMES+20),a
-	ld hl,02710h
+	; Reduce the former 10,000-iteration pause (128 ms on a Model III) to
+	; one iteration so explosion preparation starts immediately.
+	ld hl,00001h
 	call mvs_DELAY
 	call mvs_ERSASP
 	call g1_BFSCR
@@ -2305,36 +2327,14 @@ g1_DSTR2:
 	ld bc,000ffh
 	ld (hl),000h
 	ldir
-	ld b,019h
-g1_DSTR3:
-	push bc	
-	call g1_ABRSCN
-	call mvs_SETASP
-	ld a,(g1_CRNPLY)
-	dec a	
-	jr nz,g1_DSTR4
-	ld a,(g1_NUMSH1)
-	or a	
-	jr nz,g1_DSTR6
-	jr g1_DSTR5
-g1_DSTR4:
-	ld a,(g1_NUMSH2)
-	or a	
-	jr nz,g1_DSTR6
-g1_DSTR5:	; COPY GAME OVER MESSAGE
-	ld hl,g1_DSTMES
-	ld de,03dd4h
-	ld bc,00018h
-	ldir
-g1_DSTR6:	; FLASH SCREEN
-	call g1_FLASH
-	ld hl,00fa0h
-	call ext_DESTRY
-	call g1_FLSHSC
-	call mvs_ALTSP
+	call snd_death_start
+	call snd_cosmic_play
+snd_death_finish:
 	call g1_BFSCR
-	pop bc	
-	djnz g1_DSTR3
+	ld hl,g1_SCORE
+	ld de,03c00h
+	ld bc,00040h
+	ldir
 	pop af	
 	pop bc	
 	pop de	
@@ -2402,7 +2402,7 @@ g1_CNG3:
 	djnz g1_CNG2
 g1_CNG4:	; SCORE = 0, STOP
 	ld a,007h
-	ld (07de8h),a
+	ld (g1_CMP_LENGTH+1),a
 	pop af	
 	pop bc	
 	pop de	
@@ -2410,7 +2410,7 @@ g1_CNG4:	; SCORE = 0, STOP
 	ret	
 g1_CNG5:	; SET PARAMETER FOR COMPARE
 	ld a,009h
-	ld (07de8h),a
+	ld (g1_CMP_LENGTH+1),a
 	ld b,00ah
 	ld hl,g1_SCORE
 	ld de,mvs_HISCORE_TAB
@@ -2515,7 +2515,7 @@ g1_CNG11:	; CONVERT NUMBER TO ASCII
 	ld a,002h
 	ld (g1_DELBF2),a
 	ld hl,00a00h
-	ld (06cf1h),hl
+	ld (int_TICK_RESET+1),hl
 g1_KEYLOP:	; INPUT ROUTINE
 	call int_TTFRM
 	xor a	
@@ -2538,7 +2538,7 @@ g1_KEYLOP:	; INPUT ROUTINE
 	jr nz,g1_KEYLOP
 g1_KEYSTP:	; RESET DELAY FOR TICKERTAPE
 	ld hl,000c8h
-	ld (06cf1h),hl
+	ld (int_TICK_RESET+1),hl
 	ld hl,(g1_CRBF2)
 	ld (hl),020h
 	jp g1_CNG4
@@ -2676,11 +2676,15 @@ g1_TEXT7:
 ;= REACHED END.                       =
 ;======================================
 g1_DIMEN1:	; PLAY GAME1
+	ld (snd_saved_iy),iy
+g1_stage_call:
 	call g1_DIME0
+	call snd_async_stop
+	ld iy,(snd_saved_iy)
 	call g1_RESBMB
-	ld a,0f6h
+	ld a,0cdh
 	ld (l6257h),a
-	ld hl,l573ch
+	ld hl,mvs_direct_pixel
 	ld (l6257h+1),hl
 	ret	
 g1_DIME0:	; GIVE INSTRUCTIONS
@@ -2796,6 +2800,7 @@ g1_SETAS2:	; FIND KIND OF SUB-SPRITE
 	ld b,a	
 	ld a,(g1_CRNPLY)
 	call g1_ADDSCR
+	call snd_hit	; Confirmed live-enemy collision
 	push hl	
 	call g1_RESBMB
 	call mvs_SETSSP
@@ -2899,8 +2904,12 @@ g1_SHIP1:	; FIND SUB-SPRITE
 	jp g1_LOOP
 ;== MOVE PLAYER'S CAR IF REQUIRED ==
 g1_KEYMOV:
-	push af	
-	push de	
+	push af
+	xor a
+	ld (snd_shot_pending),a
+	pop af
+	push af
+	push de
 	jp ext_ZZ5
 g1_KEYMOV_CONT:
 	rla	
@@ -2919,6 +2928,7 @@ g1_KEYMOV_CONT:
 	ld a,(mvs_SCB+8)
 	dec a	
 	ld (g1_BMBUP),a
+	call snd_mark_shot
 g1_KEYMV1:	; TEST FOR <LEFT> & <RIGHT>
 	ld a,(ext_BUFCOM)
 	and 060h
@@ -2936,6 +2946,7 @@ g1_KEYMV1:	; TEST FOR <LEFT> & <RIGHT>
 	inc a	
 	inc a	
 	ld (g1_BMBLEF),a
+	call snd_mark_shot
 g1_KEYMV2:
 	ld de,(g1_BMBRIG)
 	ld a,d	
@@ -2947,6 +2958,7 @@ g1_KEYMV2:
 	inc a	
 	inc a	
 	ld (g1_BMBRIG),a
+	call snd_mark_shot
 g1_KEYMV3:	; TEST FOR MOVEMENT
 	ld a,(ext_BUFCOM)
 	cp 040h
@@ -3027,8 +3039,13 @@ g1_DOWRIG:
 	call mvs_MOVGR
 	jr g1_RIG
 g1_KEYMV4:
-	pop af	
-	pop de	
+	pop af
+	pop de
+	push af
+	ld a,(snd_shot_pending)
+	or a
+	call nz,snd_shoot	; One sound for simultaneous side launches
+	pop af
 g1_ABRSCN:	; TEST FOR <BREAK> & <CLEAR>
 	push af	
 	ld a,(03840h)
@@ -3038,9 +3055,9 @@ g1_ABRSCN:	; TEST FOR <BREAK> & <CLEAR>
 	ret	
 g1_ABRSC1:	; CLEAR SPRITES
 	call g1_CLRSPR
-	ld a,0f6h
+	ld a,0cdh
 	ld (l6257h),a
-	ld hl,l573ch
+	ld hl,mvs_direct_pixel
 	ld (l6257h+1),hl
 	ld hl,g1_OLDHSC
 	ld de,g1_HISCR
@@ -3048,92 +3065,7 @@ g1_ABRSC1:	; CLEAR SPRITES
 	ldir
 	jp ext_STOP
 ;== TABLE WITH ALL NECESSARY INFORMATION FOR LANDSHAPE ==
-g1_LAND:
-; GAME1/ASM: DEFS 1328; initialized landscape data from missile.cmd.
-	defb	004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,002H,055H,015H
-	defb	083H,000H,004H,000H,004H,002H,001H,014H,0B0H,002H,02AH,015H,0B0H,003H,002H,01DH
-	defb	002H,000H,004H,000H,004H,000H,004H,000H,004H,002H,041H,019H,083H,000H,004H,000H
-	defb	004H,002H,05AH,025H,08CH,003H,003H,005H,003H,000H,004H,000H,004H,003H,004H,029H
-	defb	004H,000H,004H,000H,004H,000H,004H,000H,004H,002H,055H,00AH,083H,003H,005H,005H
-	defb	005H,000H,004H,000H,004H,002H,001H,014H,0B0H,002H,01FH,020H,0B0H,000H,004H,000H
-	defb	004H,003H,006H,017H,006H,000H,004H,000H,004H,002H,041H,032H,083H,000H,004H,000H
-	defb	004H,002H,02AH,015H,0B0H,003H,004H,00AH,004H,000H,004H,000H,004H,000H,004H,000H
-	defb	004H,002H,041H,023H,083H,002H,06EH,011H,083H,000H,004H,000H,004H,003H,002H,014H
-	defb	002H,000H,004H,000H,004H,002H,015H,02AH,0B0H,000H,004H,000H,004H,000H,004H,000H
-	defb	004H,002H,041H,023H,083H,002H,06EH,011H,083H,000H,004H,000H,004H,002H,023H,00CH
-	defb	0B0H,003H,003H,014H,003H,003H,004H,037H,004H,000H,004H,000H,004H,000H,004H,000H
-	defb	004H,000H,004H,000H,004H,002H,041H,014H,083H,002H,06AH,015H,083H,000H,004H,000H
-	defb	004H,002H,00FH,01FH,0B0H,000H,004H,000H,004H,002H,041H,019H,083H,002H,065H,01AH
-	defb	083H,000H,004H,000H,004H,002H,00AH,00AH,083H,002H,01EH,00AH,083H,000H,004H,000H
-	defb	004H,000H,004H,000H,004H,002H,001H,00AH,083H,002H,014H,00AH,083H,002H,028H,017H
-	defb	08CH,000H,004H,000H,004H,003H,005H,00DH,005H,003H,006H,021H,006H,000H,004H,000H
-	defb	004H,000H,004H,000H,004H,003H,002H,008H,002H,003H,003H,019H,003H,000H,004H,000H
-	defb	004H,003H,004H,014H,004H,000H,004H,000H,004H,003H,005H,011H,005H,000H,004H,000H
-	defb	004H,003H,006H,01EH,006H,000H,004H,000H,004H,003H,002H,016H,002H,000H,004H,000H
-	defb	004H,003H,003H,00CH,003H,003H,004H,023H,004H,000H,004H,000H,004H,003H,005H,01EH
-	defb	005H,000H,004H,000H,004H,003H,006H,00FH,006H,003H,002H,028H,002H,000H,004H,000H
-	defb	004H,003H,003H,01CH,003H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H
-	defb	004H,000H,004H,000H,004H,000H,004H,001H,000H,004H,000H,002H,02FH,001H,0BFH,002H
-	defb	03BH,001H,0BFH,002H,040H,02FH,0B0H,002H,06FH,001H,0BFH,002H,07BH,001H,0BFH,002H
-	defb	07CH,004H,0B0H,000H,003H,002H,033H,004H,002H,02FH,001H,0BFH,002H,03BH,001H,0BFH
-	defb	002H,06FH,001H,0BFH,002H,07BH,001H,0BFH,000H,002H,02FH,001H,0BFH,002H,03BH,001H
-	defb	0BFH,002H,06FH,001H,0BFH,002H,07BH,001H,0BFH,000H,003H,004H,033H,004H,002H,02FH
-	defb	001H,0BFH,002H,03BH,001H,0BFH,002H,06FH,001H,0BFH,002H,07BH,001H,0BFH,000H,002H
-	defb	029H,001H,08BH,002H,02AH,001H,08CH,002H,02BH,001H,0B4H,002H,02CH,001H,090H,002H
-	defb	036H,001H,082H,002H,037H,001H,08BH,002H,038H,001H,0ACH,002H,039H,001H,0B0H,002H
-	defb	06CH,001H,082H,002H,06DH,001H,08BH,002H,06EH,001H,0ACH,002H,06FH,001H,090H,002H
-	defb	079H,001H,082H,002H,07AH,001H,08DH,002H,07BH,001H,0B4H,000H,002H,023H,001H,082H
-	defb	002H,024H,001H,083H,002H,025H,001H,0ACH,002H,026H,001H,0B0H,002H,031H,001H,082H
-	defb	002H,032H,001H,08BH,002H,033H,001H,0B4H,002H,034H,001H,090H,002H,066H,001H,082H
-	defb	002H,067H,001H,08BH,002H,068H,001H,0B4H,002H,069H,001H,090H,002H,074H,001H,083H
-	defb	002H,075H,001H,0ADH,002H,076H,001H,0B0H,000H,002H,01BH,001H,082H,002H,01CH,001H
-	defb	083H,002H,01DH,001H,08DH,002H,01EH,001H,0BCH,002H,01FH,001H,0B0H,002H,02AH,001H
-	defb	082H,002H,02BH,001H,083H,002H,02CH,001H,08DH,002H,02DH,001H,0BCH,002H,02EH,001H
-	defb	0B0H,002H,05FH,001H,082H,002H,060H,001H,083H,002H,061H,001H,08DH,002H,062H,001H
-	defb	0ACH,002H,063H,001H,0B0H,002H,06EH,001H,083H,002H,06FH,001H,08BH,002H,070H,001H
-	defb	0ACH,002H,071H,001H,0B0H,000H,002H,014H,001H,083H,002H,015H,001H,08BH,002H,016H
-	defb	001H,08CH,002H,017H,001H,0B4H,002H,018H,001H,0B0H,002H,024H,001H,083H,002H,025H
-	defb	001H,08DH,002H,026H,001H,0B4H,002H,027H,001H,090H,002H,058H,001H,083H,002H,059H
-	defb	001H,08FH,002H,05AH,001H,0ACH,002H,05BH,001H,0B0H,002H,067H,001H,083H,002H,068H
-	defb	001H,08DH,002H,069H,001H,0B4H,002H,06AH,001H,0B0H,000H,002H,005H,003H,083H,002H
-	defb	008H,001H,08BH,002H,009H,001H,08CH,002H,00AH,001H,0ACH,002H,00BH,002H,0B0H,002H
-	defb	01BH,001H,083H,002H,01CH,001H,08BH,002H,01DH,001H,08CH,002H,01EH,001H,0B4H,002H
-	defb	01FH,001H,0B0H,002H,020H,001H,090H,002H,04CH,001H,082H,002H,04DH,002H,083H,002H
-	defb	04FH,001H,08DH,002H,050H,002H,08CH,002H,052H,001H,0ACH,002H,053H,001H,0B0H,002H
-	defb	054H,001H,090H,002H,05FH,001H,082H,002H,060H,001H,083H,002H,061H,001H,08DH,002H
-	defb	062H,001H,0ACH,002H,063H,001H,0B0H,002H,064H,001H,090H,000H,002H,005H,001H,0BFH
-	defb	002H,014H,001H,082H,002H,015H,001H,083H,002H,016H,001H,08DH,002H,017H,001H,0B4H
-	defb	002H,018H,001H,0B0H,002H,045H,001H,0BFH,002H,058H,001H,082H,002H,059H,001H,08BH
-	defb	002H,05AH,001H,0ACH,002H,05BH,001H,090H,000H,003H,005H,009H,004H,002H,005H,001H
-	defb	0BFH,002H,013H,001H,0AAH,002H,014H,001H,095H,002H,045H,001H,0BFH,002H,053H,001H
-	defb	0AAH,002H,054H,001H,0B5H,000H,002H,007H,001H,0B8H,002H,008H,001H,087H,002H,010H
-	defb	001H,082H,002H,011H,001H,0ADH,002H,012H,001H,090H,002H,045H,001H,0A0H,002H,046H
-	defb	001H,09EH,002H,047H,001H,081H,002H,052H,001H,08BH,002H,053H,001H,0B4H,000H,002H
-	defb	008H,001H,0AAH,002H,009H,001H,095H,002H,010H,001H,0AAH,002H,011H,001H,095H,002H
-	defb	048H,001H,0AAH,002H,049H,001H,095H,002H,050H,001H,0AAH,002H,051H,001H,095H,000H
-	defb	002H,00AH,001H,0BEH,002H,00BH,001H,081H,002H,012H,001H,0AAH,002H,013H,001H,095H
-	defb	002H,049H,001H,0BAH,002H,04AH,001H,085H,002H,051H,001H,0B8H,002H,052H,001H,087H
-	defb	000H,002H,00CH,001H,0B8H,002H,00DH,001H,087H,002H,014H,001H,0A0H,002H,015H,001H
-	defb	09EH,002H,016H,001H,083H,002H,04BH,001H,0BAH,002H,04CH,001H,085H,002H,053H,001H
-	defb	0B8H,002H,054H,001H,087H,000H,002H,00FH,001H,0B8H,002H,010H,001H,087H,002H,019H
-	defb	001H,0B0H,002H,01AH,001H,0B8H,002H,01BH,001H,08EH,002H,01CH,001H,081H,002H,04DH
-	defb	001H,0A0H,002H,04EH,001H,09EH,002H,04FH,001H,081H,002H,056H,001H,0A0H,002H,057H
-	defb	001H,09CH,002H,058H,001H,087H,002H,059H,001H,081H,000H,002H,013H,001H,0B0H,002H
-	defb	014H,001H,09EH,002H,015H,001H,081H,002H,01EH,001H,0B0H,002H,01FH,001H,0B8H,002H
-	defb	020H,001H,08CH,002H,021H,001H,087H,002H,022H,001H,083H,002H,023H,001H,081H,002H
-	defb	050H,001H,0A0H,002H,051H,001H,09CH,002H,052H,001H,087H,002H,053H,001H,081H,002H
-	defb	05BH,001H,0A0H,002H,05CH,001H,09CH,002H,05DH,001H,087H,002H,05EH,001H,081H,000H
-	defb	002H,016H,001H,0A0H,002H,017H,001H,09EH,002H,018H,001H,081H,002H,03AH,001H,0BFH
-	defb	002H,055H,001H,0B8H,002H,056H,001H,087H,002H,062H,001H,0A0H,002H,063H,017H,0B0H
-	defb	002H,07AH,001H,0BFH,000H,002H,02EH,001H,0BFH,002H,03AH,001H,0BFH,002H,058H,001H
-	defb	0B8H,002H,059H,001H,087H,002H,05AH,015H,083H,002H,07AH,001H,0BFH,000H,002H,02EH
-	defb	001H,0BFH,002H,03AH,001H,0BFH,002H,06EH,001H,0BFH,002H,07AH,001H,0BFH,000H,002H
-	defb	02EH,001H,0BFH,002H,03AH,001H,0BFH,002H,06EH,001H,0BFH,002H,07AH,001H,0BFH,000H
-	defb	003H,005H,032H,004H,002H,02EH,001H,0BFH,002H,03AH,001H,0BFH,002H,06EH,001H,0BFH
-	defb	002H,07AH,001H,0BFH,000H,004H,002H,041H,02EH,0B0H,002H,07AH,005H,0B0H,000H,004H
-	defb	002H,022H,001H,082H,002H,023H,01CH,083H,000H,004H,000H,004H,000H,004H,000H,004H
-	defb	000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,004H,000H,000H
-;== FIXED TABLES ==
+; Level-one landscape is stored with immutable high-RAM assets.
 g1_CARSCB:	; SCB FOR PLAYER'S SHIP
 	defb	1,4	; Alteration table, kind of sub-sprite
 	defw	16030	; Screen location
@@ -3231,6 +3163,8 @@ g1_BUFSET:
 	ld de,0980h
 	add hl,de	
 	ex de,hl	
+	jp g1_bufset_done
+g1_bufset_done:
 	ret	
 ;== SET FRAME WHERE 'HL' POINTS TO ==
 g1_SETFRM:
@@ -3274,13 +3208,6 @@ g1_BFSCR:
 	ld bc,003c0h
 	ldir
 	ret	
-;== FLASH SCREEN ONCE ==
-g1_FLASH:	; DO IT TWICE
-	call g1_FLASH0
-	push hl	
-	ld hl,005dch
-	call mvs_DELAY
-	pop hl	
 g1_FLASH0:
 	push hl	
 	push bc	
@@ -3304,95 +3231,7 @@ g1_FL2:
 	pop hl	
 	ret	
 ;== ADD SOMETHING TO OLD SCORE ==
-g1_ADDSCR:
-	push hl	
-	push de	
-	push bc	
-	push af	
-	ld hl,g1_S20-1
-	ld de,00007h
-g1_ADDSC1:
-	add hl,de	
-	djnz g1_ADDSC1
-	ld de,g1_SCRE1+6
-	dec a	
-	push af	
-	jr z,g1_ADDSC2
-	ld de,g1_SCRE2+6
-g1_ADDSC2:	; ADD 7 DIGITS
-	ld b,007h
-g1_ADDSC3:
-	ld a,(de)	
-	sub 030h
-	ld c,a	
-	ld a,(hl)	
-	sub 030h
-	add a,c	
-	cp 00ah
-	jr nc,g1_ADDSC5
-	add a,030h
-	ld (de),a	
-g1_ADDSC4:
-	dec hl	
-	dec de	
-	djnz g1_ADDSC3
-	pop af	
-	ld hl,g1_SCRE1
-	ld de,g1_HISCR
-	jr z,g1_ADDPL1
-	ld hl,g1_SCRE2
-g1_ADDPL1:
-	call g1_CMPSCR
-	jr nz,g1_ADDSTP
-	ld bc,00007h
-	ldir
-	ld a,001h
-	ld (g1_FLSHS),a
-g1_ADDSTP:
-	pop af	
-	pop bc	
-	pop de	
-	pop hl	
-	ret	
-g1_ADDSC5:	; ADD CARRY TO FOLLOWING DIGITS
-	push de	
-g1_ADDSC6:
-	add a,026h
-	ld (de),a	
-	dec de	
-	ld a,(de)	
-	sub 02fh
-	cp 00ah
-	jr z,g1_ADDSC6
-	add a,030h
-	ld (de),a	
-	pop de	
-	jr g1_ADDSC4
-;== COMPARE TWO SCORES ==
-g1_CMPSCR:
-	push hl	
-	push de	
-	push bc	
-	ld b,007h
-g1_CMPSC1:
-	ld a,(de)	
-	cp (hl)	
-	jr nz,g1_CMPSC4
-	inc hl	
-	inc de	
-	djnz g1_CMPSC1
-g1_CMPSC2:	; HL = DE
-	xor a	
-g1_CMPSC3:
-	or a	
-	pop bc	
-	pop de	
-	pop hl	
-	ret	
-g1_CMPSC4:	; HL > DE
-	jr c,g1_CMPSC2
-	ld a,001h
-	jr g1_CMPSC3
+; Routine relocated to immutable high RAM.
 ;== FLASH SCORE ==
 g1_FLSHSC:
 	push hl	
@@ -3437,10 +3276,10 @@ g1_RESHS:	; RESET HIGH-SCORE
 	ld a,(g1_FLSHS)
 	or a	
 	jp z,g1_FLSSTP
-	ld hl,g1_SCORE+27
-	ld de,g1_SCORE+28
+	ld hl,g1_SCORE+29
+	ld de,g1_SCORE+30
 	ld (hl),020h
-	ld bc,0000ah
+	ld bc,00006h
 	ldir
 	jp g1_FLSSTP
 g1_SETSCR:	; SET SCORE
@@ -3971,6 +3810,9 @@ g1_MVBF3:	; POINTER FOR ASTSP
 	defb	000H
 ;** SHIFT SCREEN ONE DOWN **
 g1_DOWN:
+	ld a,(snd_voice_active)
+	or a
+	jp z,g1_down_quiet ; @snd_quiet: this renderer cannot start a voice
 	ld hl,ext_BUFFE+0400h
 	ld de,ext_BUFFE+03c0h
 	ld b,010h
@@ -4021,11 +3863,14 @@ g1_D3:
 ;= REACHED END.			      =
 ;======================================
 g2_DIMEN2:
+	ld (snd_saved_iy),iy
 	call sub_81f6h
+	call snd_async_stop
+	ld iy,(snd_saved_iy)
 	call g2_RESBB1
-	ld a,0f6h
+	ld a,0cdh
 	ld (l6257h),a
-	ld hl,l573ch
+	ld hl,mvs_direct_pixel
 	ld (l6257h+1),hl
 	ret	
 sub_81f6h:
@@ -4255,18 +4100,7 @@ g2_COPBF2:
 	exx	
 	ld bc,003c0h
 g2_COPSCR:
-	exx	
-	ld a,(de)
-	or (hl)
-	ld (bc),a
-	inc hl	
-	inc de	
-	inc bc	
-	exx	
-	dec bc	
-	ld a,b	
-	or c	
-	jr nz,g2_COPSCR
+	call mvs_merge_buffers
 	call mvs_ALTSP
 	call g2_KEYMOV
 	ld a,(mvs_SCB+001h)
@@ -4368,6 +4202,7 @@ g2_SETSP1:	; FIND KIND OF SUB-SPRITE
 	ld b,a	
 	ld a,(g1_CRNPLY)
 	call g1_ADDSCR
+	call snd_hit	; Start persistent hit voice, then continue rendering
 g2_SETSP2:
 	pop hl	
 	pop af	
@@ -4552,6 +4387,7 @@ g2_KEYMV2:	; BOMB3 OCCUPIED?
 g2_KEYMV3:	; SET FLAG FOR NEW MISSILE
 	ld a,001h
 	ld (g2_KEYBUF),a
+	call snd_shoot	; A missile slot was assigned
 	jr g2_KEYMV5
 g2_KEYMV4:	; RESET FLAG FOR LAST MISSILE
 	xor a	
@@ -4630,8 +4466,11 @@ g2_SETB4:
 	ld (hl),000h
 	ret	
 g2_SETB5:
+	jp g2_dirt_hit
+g2_dirt_hit:
 	xor a	
 	ld a,00ah
+g2_hit_length:
 	sbc a,b	
 	jr z,g2_SETB4
 	ld b,a	
@@ -5256,12 +5095,15 @@ g2_MOVBF1:	; POINTER TO LAND
 ;= REACHED END.			      =
 ;======================================
 g3_DIMEN3:	; PLAY GAME3
+	ld (snd_saved_iy),iy
 	call g3_DIME0
+	call snd_async_stop
+	ld iy,(snd_saved_iy)
 	call g3_COPYBF
 	call g2_RESBB1
-	ld a,0f6h
+	ld a,0cdh
 	ld (l6257h),a
-	ld hl,l573ch
+	ld hl,mvs_direct_pixel
 	ld (l6257h+1),hl
 	ld a,(g1_DESTRY)
 	or a	
@@ -5312,6 +5154,13 @@ g3_DIME2:	; CLEAR SPRITE TABLES
 	ldir
 	ld a,040h
 	ld (g3_COUNT),a
+	xor a
+	ld (g3_spawn_phase),a
+	; Seed once per turn; gameplay/sound timing cannot bias later choices.
+	ld a,r
+	ld h,0a5h
+	ld l,a
+	ld (g3_robot_rng),hl
 	ld hl,0493fh
 	ld (g3_POIBF2),hl
 	ld hl,04cffh
@@ -5336,7 +5185,7 @@ g3_DIME2:	; CLEAR SPRITE TABLES
 	ld (hl),080h
 	ldir
 	ld hl,g3_BUFF4
-	ld de,0d001h
+	ld de,g3_BUFF4+1
 	ld bc,0077fh
 	ld (hl),080h
 	ldir
@@ -5347,32 +5196,27 @@ g3_DIME2:	; CLEAR SPRITE TABLES
 	ld de,04da9h
 	call mvs_SETSSP
 g3_LOOP:	; DELAY FOR BOMBS
-	ld hl,001f4h
-	ld de,(g2_BMB1)
-	ld a,d	
-	or e	
-	call z,mvs_DELAY
-	ld de,(g2_BMB2)
-	ld a,d	
-	or e	
-	call z,mvs_DELAY
-	ld de,(g2_BMB3)
-	ld a,d	
-	or e	
-	call z,mvs_DELAY
-	ld hl,0017ch
-	ld de,(g3_BAL1)
-	ld a,d	
-	or e	
-	call z,mvs_DELAY
-	ld de,(g3_BAL2)
-	ld a,d	
-	or e	
-	call z,mvs_DELAY
-	ld de,(g3_BAL3)
-	ld a,d	
-	or e	
-	call z,mvs_DELAY
+	; Retain the original 500/380-count allowance for each empty missile
+	; slot, but spend the scrolling copy's time from the same delay budget.
+	ld de,0
+	ld hl,g2_BMB1
+	ld bc,500
+	call g3_delay_slots
+	ld hl,g3_BAL1
+	ld bc,380
+	call g3_delay_slots
+	ex de,hl
+	ld a,(g3_COUNT)
+	or a
+	jr z,g3_delay_ready
+	ld de,1600 ; 41,600 T: landscape shift minus the stationary delay
+	sbc hl,de
+	jr c,g3_delay_done ; Busy frames may have no spare delay to remove
+g3_delay_ready:
+	ld a,h
+	or l
+	call nz,mvs_DELAY ; HL=0 would otherwise wait for 65,536 iterations
+g3_delay_done:
 	ld hl,mvs_SCB+10
 	ld de,mvs_SCB+15
 	ld b,01dh
@@ -5404,49 +5248,7 @@ g3_RESS2:	; REPEAT
 	call g3_RESBB4
 	call g3_SETBB5
 	call g3_RESBB5
-g3_SETAL1:	; INITIALIZE NEW ALIEN
-	call mvs_RANDOM
-	and 01fh
-	cp 014h
-	jr nc,g3_SETAL1
-	push af	
-	ld hl,mvs_SCB+19
-	ld de,00009h
-g3_SETAL2:
-	dec a	
-	jr z,g3_SETAL3
-	add hl,de	
-	jr g3_SETAL2
-g3_SETAL3:
-	pop bc	
-	ld a,(hl)	
-	or a	
-	jr nz,g3_SETAL4
-	push hl	
-	call g3_GETPOS
-	pop bc	
-	push hl	
-	ld h,b	
-	ld l,c	
-	pop bc	
-	dec hl	
-	ld (hl),004h
-	inc hl	
-	ld (hl),004h
-	inc hl	
-	ld (hl),c	
-	inc hl	
-	ld (hl),b	
-	inc hl	
-	ld (hl),001h
-	inc hl	
-	ld (hl),000h
-	inc hl	
-	ld (hl),000h
-	inc hl	
-	ld (hl),e	
-	inc hl	
-	ld (hl),d	
+	call g3_spawn_tick
 g3_SETAL4:	; FIND POSSIBLE COORDINATES
 	call g3_FNDCOO
 	ld a,h	
@@ -5730,6 +5532,81 @@ g3_GST2:
 	jp mvs_DELAY
 g3_TEXT8:
 	defm	'     YOU did it      '
+;== TRY TO SPAWN A ROBOT IN ONE OF THE TWENTY FIELD POSITIONS ==
+g3_spawn_tick:
+	ld a,(g3_spawn_phase)
+	inc a
+	and 003h
+	ld (g3_spawn_phase),a
+	ret nz ; One attempt every four loops, including after scrolling stops
+g3_spawn_robot:
+g3_SETAL1:
+	call g3_robot_random
+	and 01fh
+	cp 014h
+	jr nc,g3_SETAL1 ; Reject 20..31 rather than biasing a modulo reduction
+	inc a ; GETPOS and the SCB lookup both require 1..20, never zero
+	push af
+	ld hl,mvs_SCB+19
+	ld de,00009h
+g3_SETAL2:
+	dec a
+	jr z,g3_SETAL3
+	add hl,de
+	jr g3_SETAL2
+g3_SETAL3:
+	pop bc
+	ld a,(hl)
+	or a
+	ret nz ; Keep live robots and unfinished explosions intact
+	push hl
+	call g3_GETPOS
+	pop bc
+	push hl
+	ld h,b
+	ld l,c
+	pop bc
+	dec hl
+	ld (hl),004h
+	inc hl
+	ld (hl),004h
+	inc hl
+	ld (hl),c
+	inc hl
+	ld (hl),b
+	inc hl
+	ld (hl),001h
+	inc hl
+	ld (hl),000h
+	inc hl
+	ld (hl),000h
+	inc hl
+	ld (hl),e
+	inc hl
+	ld (hl),d
+	ret
+; Maximal-period 16-bit LFSR, advanced a byte per sample so successive
+; positions do not just follow single-bit shifts of the previous choice.
+; The high/low XOR is independent of refresh, ROM bytes and sound workload.
+g3_robot_random:
+	ld hl,(g3_robot_rng)
+	ld b,008h
+g3_robot_random_bit:
+	add hl,hl
+	jr nc,g3_robot_random_store
+	ld a,l
+	xor 02dh
+	ld l,a
+g3_robot_random_store:
+	djnz g3_robot_random_bit
+	ld (g3_robot_rng),hl
+	ld a,h
+	xor l
+	ret
+g3_spawn_phase:
+	defb 0
+g3_robot_rng:
+	defw 0ace1h
 ;== CALCULATE POSITION FOR ALIEN ==
 g3_GETPOS:	; POINTERS TO FIRST ALIEN
 	ld hl,04614h
@@ -5843,6 +5720,7 @@ g3_SETSP1:	; FIND KIND OF SUB-SPRITE
 	ld b,a	
 	ld a,(g1_CRNPLY)
 	call g1_ADDSCR
+	call snd_hit	; Confirmed live-enemy collision
 g3_SETSP2:
 	pop hl	
 	pop af	
@@ -5887,9 +5765,9 @@ g3_SETBB5:
 	call g3_SETB5
 	push hl	
 	push af	
-	ld a,0afh
+	ld a,0c3h
 	ld (g2_SETB5),a
-	ld hl,00a3eh
+	ld hl,g2_dirt_hit
 	ld (g2_SETB5+1),hl
 	pop af	
 	pop hl	
@@ -5912,7 +5790,9 @@ g3_SETB:	; DESTROY SHIELD A LITTLE BIT
 	call mvs_RESET
 	xor a	
 	ld a,00ah
-	jp g2_SETB6
+	; Scoring uses B=1. Resume at the length calculation (10-1), so all
+	; nine trailing pixels are erased before the missile slot is released.
+	jp g2_hit_length
 ;== RESET BOMBS IN BUFF5 ==
 g3_RESBB5:
 	push hl	
@@ -5920,6 +5800,37 @@ g3_RESBB5:
 	push af	
 	ld hl,g3_BUFF5-15360
 	jp g2_RESB11
+;== ACCUMULATE DELAY FOR THREE BOMB SLOTS ==
+; HL addresses three consecutive two-byte bomb slots; BC is their idle
+; allowance. Accumulate that allowance in DE without changing the slots.
+g3_delay_slots:
+	ld a,(hl)
+	inc hl
+	or (hl)
+	inc hl
+	jr nz,g3_delay_slot2
+	ex de,hl
+	add hl,bc
+	ex de,hl
+g3_delay_slot2:
+	ld a,(hl)
+	inc hl
+	or (hl)
+	inc hl
+	jr nz,g3_delay_slot3
+	ex de,hl
+	add hl,bc
+	ex de,hl
+g3_delay_slot3:
+	ld a,(hl)
+	inc hl
+	or (hl)
+	inc hl
+	ret nz
+	ex de,hl
+	add hl,bc
+	ex de,hl
+	ret
 ;== MOVE LANDSCAPE ONE POSITION ==
 g3_MOVLND:
 	push hl	
@@ -5935,14 +5846,14 @@ g3_MOVLND:
 	jr z,g3_MOVSTP
 	dec a	
 	ld (g3_COUNT),a
-	ld hl,0d001h
+	ld hl,g3_BUFF4+1
 	ld de,g3_BUFF4
 	ld bc,00780h
 	ldir
 	ld hl,(g3_POIBF2)
 	inc hl	
 	ld (g3_POIBF2),hl
-	ld de,0d03fh
+	ld de,g3_BUFF4+63
 	ld b,00fh
 g3_MOV1:
 	ld a,(hl)	
@@ -5958,7 +5869,7 @@ g3_MOV1:
 	ld hl,(g3_POIBF3)
 	inc hl	
 	ld (g3_POIBF3),hl
-	ld de,0d3ffh
+	ld de,g3_BUFF4+1023
 	ld b,00fh
 g3_MOV2:
 	ld a,(hl)	
@@ -5996,19 +5907,8 @@ g3_COPYBF:
 	ld de,g3_BUFF5
 	ld bc,g2_BUFF1
 g3_COPY1:
-	ld a,(de)
-	or (hl)
-	ld (bc),a
-	inc hl	
-	inc de	
-	inc bc	
-	exx	
-	dec bc	
-	ld a,b	
-	or c	
-	exx	
-	jr nz,g3_COPY1
-	exx	
+	exx
+	call mvs_merge_buffers
 	pop af	
 	pop bc	
 	pop de	
@@ -6207,6 +6107,7 @@ g3_KEYMV3:	; BOMB3 OCCUPIED?
 g3_KEYMV4:	; SET FLAG FOR NEW MISSILE
 	ld a,001h
 	ld (g3_KEYBUF),a
+	call snd_shoot	; A missile slot was assigned
 	jr g3_KEYMV6
 g3_KEYMV5:	; RESET FLAG FOR LAST MISSILE
 	xor a	
@@ -6313,52 +6214,116 @@ ext_BUFFER:
 	defw	0
 	defb	03EH,0A9H,018H,002H
 ext_WRITE:
-	xor a	
-	ret	
-	defb	0E5H,021H,012H,000H,018H,006H
-	defb	03EH,088H,0E5H,021H,01AH,002H
-	defb	022H,09AH,0A9H,0EDH,043H,0BDH,0A8H,0EDH,053H,0BFH,0A8H,032H,093H,0A9H,0E1H,0CDH
-	defb	019H,0AAH,03EH,003H,032H,0C1H,0A8H,03EH,0D0H,032H,0ECH,037H,0CDH,0F7H,0A8H,018H
-	defb	017H
-	defb	0C5H,0E5H,045H,021H,0A9H,0A8H
-	defb	004H,005H,020H,006H,0E5H,0FDH,0E1H,0E1H,0C1H,0C9H
-	defb	011H,005H,000H,019H,005H,018H,0EFH
-	defb	0CDH,016H,0A9H,036H,0D0H,07BH,0B7H,0C9H
-	defb	021H,0ECH,037H,0CDH,0EAH,0A9H,0FDH,0CBH,002H,076H,028H,006H
-	defb	01EH,027H,001H
-	defb	01EH,00FH,0C9H
-	defb	0FDH,0CBH,002H,046H,020H,01EH,03EH,060H,0FDH,0B6H,003H,006H,050H
-	defb	0CDH,0EAH,0A9H,077H,0CDH,011H,0AAH,0CBH,056H,020H,004H,010H,0F3H,018H,0DEH
-	defb	0FDH,0CBH,002H,0C6H,0FDH,036H,004H,000H
-	defb	03AH,093H,0A9H,0FEH,088H,028H,00AH,0CBH,076H,020H,0CEH,0FDH,0CBH,002H,066H,020H
-	defb	0C8H
-	defb	0EDH,05BH,0BFH,0A8H,0EDH,053H,0EEH,037H,036H,0D0H,0FDH,07EH,004H,032H,0EDH,037H
-	defb	0CDH,0EAH,0A9H,03EH,010H,0FDH,0B6H,003H,077H,0CDH,00CH,0AAH
-	defb	0CDH,0EAH,0A9H,0CBH,046H,020H,0F9H
-	defb	03AH,0EDH,037H,0FDH,077H,004H
-	defb	036H,0D0H,0EDH,04BH,0BDH,0A8H
-	defb	011H,0EFH,037H,0CDH,0EAH,0A9H
-	defb	036H,000H,0CDH,00CH,0AAH
-	defb	00AH,018H,004H
-	defb	012H,000H,003H,00AH
-	defb	0CBH,04EH,020H,0F8H,0CBH,046H,028H,008H,0CBH,04EH,020H,0F0H,0CBH,07EH,028H,0F0H
-	defb	07EH,047H
-	defb	007H,0DAH,022H,0A9H,007H,038H,017H,007H,038H,014H,078H,01EH,000H,0E6H,01CH,0C8H
-	defb	021H,0C1H,0A8H,035H,078H,028H,007H,0FDH,0CBH,002H,086H,0C3H,016H,0A9H
-	defb	03AH,093H,0A9H,0FEH,088H,078H,020H,003H,01EH,003H,001H
-	defb	01EH,00BH,00FH,00FH,00FH,0D8H,01CH,00FH,0D8H,01CH,00FH,0D8H,01CH,00FH,0D8H,01CH
-	defb	0C9H
-	defb	0F5H,07EH,0F5H,0FDH,07EH,001H,032H,0E0H,037H,0F1H,007H,038H,002H
-	defb	0F1H,0C9H
-	defb	0C5H,001H,060H,08CH,0FDH,0CBH,002H,06EH,020H,002H,006H,046H
-	defb	0CDH,060H,000H,0C1H,0F1H,018H,0DEH
-	defb	0DDH,0E3H,0DDH,0E3H,0C9H
-	defb	0CDH,00CH,0AAH
-	defb	0CBH,046H,0C8H,018H,0FBH
-	defb	022H,0C2H,0A8H,0E3H,022H,033H,0AAH,0D5H,0C5H,0FDH,0E5H,0DDH,0E5H,0D9H,0E5H,0D5H
-	defb	0C5H,0D9H,021H,035H,0AAH,0E5H,02AH,0C2H,0A8H
-	defb	0C3H,000H,000H
-	defb	0D9H,0C1H,0D1H,0E1H,0D9H,0DDH,0E1H,0FDH,0E1H,0C1H,0D1H,0E1H,0C9H
+	xor a
+	ret
+; The disabled disk driver used to occupy this space. Scroll playback and
+; rendering are assembled here instead; no live disk-write code is removed.
+; Every rendering path is independent of pixel values. The waveform compiler
+; accounts for the exact path costs, including short tails and phase changes.
+snd_scroll_work:
+	exx
+snd_scroll_kind:
+	jp snd_scroll_left_shift
+snd_scroll_left_shift:
+	ld a,(snd_scroll_chunks)
+	dec a
+	jp z,snd_scroll_left_shift_tail
+	rept 16
+	ldi
+	endm
+	jp snd_scroll_account
+snd_scroll_left_shift_tail:
+	rept 8
+	ldi
+	endm
+	jp snd_scroll_account
+snd_scroll_left_insert:
+	ld a,(snd_scroll_chunks)
+	dec a
+	rept 2
+	rept 8
+	ldi
+	endm
+	ld bc,00038h
+	add hl,bc
+	ex de,hl
+	add hl,bc
+	ex de,hl
+	endm
+	jp snd_scroll_account
+snd_scroll_down_shift:
+	ld a,(snd_scroll_chunks)
+	dec a
+	rept 16
+	ldd
+	endm
+	jp snd_scroll_account
+snd_scroll_down_insert:
+	ld a,(snd_scroll_chunks)
+	dec a
+	rept 16
+	ldi
+	endm
+	jp snd_scroll_account
+snd_scroll_account:
+	ld (snd_scroll_chunks),a
+	or a
+	jp nz,snd_scroll_work_done
+snd_scroll_boundary:
+	jp snd_scroll_left_after_shift
+snd_scroll_left_after_shift:
+	ld hl,snd_scroll_left_insert
+	ld (snd_scroll_kind+1),hl
+	ld hl,snd_scroll_left_after_insert
+	ld (snd_scroll_boundary+1),hl
+	ld hl,(snd_scroll_source)
+	ld de,03c38h
+	ld a,008h
+	ld (snd_scroll_chunks),a
+	jp snd_scroll_work_done
+snd_scroll_left_after_insert:
+	ld hl,(snd_scroll_source)
+	ld bc,00008h
+	add hl,bc
+	ld (snd_scroll_source),hl
+	ld hl,snd_scroll_left_shift
+	ld (snd_scroll_kind+1),hl
+	ld hl,snd_scroll_left_after_shift
+	ld (snd_scroll_boundary+1),hl
+	ld hl,03c08h
+	ld de,03c00h
+	ld a,040h
+	ld (snd_scroll_chunks),a
+	jp snd_scroll_work_done
+snd_scroll_down_after_shift:
+	ld hl,snd_scroll_down_insert
+	ld (snd_scroll_kind+1),hl
+	ld hl,snd_scroll_down_after_insert
+	ld (snd_scroll_boundary+1),hl
+	ld hl,(snd_scroll_source)
+	ld bc,00080h
+	xor a
+	sbc hl,bc
+	ld (snd_scroll_source),hl
+	ld de,03c00h
+	ld a,008h
+	ld (snd_scroll_chunks),a
+	jp snd_scroll_work_done
+snd_scroll_down_after_insert:
+	ld hl,snd_scroll_down_shift
+	ld (snd_scroll_kind+1),hl
+	ld hl,snd_scroll_down_after_shift
+	ld (snd_scroll_boundary+1),hl
+	ld hl,03f7fh
+	ld de,03fffh
+	ld a,038h
+	ld (snd_scroll_chunks),a
+	jp snd_scroll_work_done
+snd_scroll_work_done:
+	exx
+	ret
+snd_scroll_source: defw 0
+snd_scroll_chunks: defb 0
 ext_TTFRM:
 	ld hl,(int_POIFRM)
 	dec hl	
@@ -6659,7 +6624,7 @@ ext_STOP:
 	xor a	
 	ld (ext_ATMFLG),a
 	ld hl,g1_DIME0
-	ld (g1_DIMEN1+1),hl
+	ld (g1_stage_call+1),hl
 	jp int_SCR1
 ext_GETNEX:
 	push hl	
@@ -6680,7 +6645,7 @@ ext_SETATM:
 	ld a,001h
 	ld (ext_ATMFLG),a
 	ld hl,ext_INIATM
-	ld (g1_DIMEN1+1),hl
+	ld (g1_stage_call+1),hl
 	ld a,002h
 	jp g1_KEYSCN_LOOP
 ext_GMEOVR:
@@ -6784,5 +6749,955 @@ ext_ATM:
 	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
 	defb	000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H,000H
 	defb	000H,000H,000H
+
+;== GALAXY FIRING/HITS AND COSMIC SHIP-LOSS SOUND ==
+; GALAXY.CMD relocates its game by -1000h. Runtime addresses: sequencer
+; 572Eh..57A2h, init 57A3h; tables 6F50h (shot), 6F3Ch (hit), 6F90h (death).
+; Each pair is (half-period in service calls, full-wave count). Bit 7 makes
+; a rest by replacing OUT with NOPs; count zero ends the sequence.
+;
+; Shooting/hit events initialize a persistent voice. The build injects
+; statically counted service calls into all three game loops and their helpers.
+; persistent-waveforms.inc contains GALAXY's measured target edge intervals.
+; Player destruction uses COSMIC's complete episode and fixed-duration render
+; slots (cosmic-death.inc). No interrupts are used; int_SCR1 keeps them disabled.
+; AF/BC/DE/HL, IX and alternate registers are preserved by the service.
+; IY holds its phase budget; stage entry/exit saves/restores the caller's IY.
+
+; Mark accepted stage-one launches; the keyboard routine combines side shots.
+snd_mark_shot:
+	push af
+	ld a,001h
+	ld (snd_shot_pending),a
+	pop af
+	ret
+snd_shot_pending:
+	defb 0
+
+; Shooting/hit initialization and the persistent sequencer live in high RAM.
+	include "persistent-events.inc"
+; COSMIC's complete destruction episode. Visual frames are prepared before
+; playback so sprite branches never stretch a cassette interval. Runtime
+; scratch: 25*72 cached values at D800h..DF07h; preparation image F400h..F7FFh.
+; Fixed header/sprite/message destinations avoid storing addresses per byte.
+; These buffers are reused after stage three exits; its next turn initializes
+; F000h..F77Fh again. The stack grows downward from F000h.
+snd_cache_base: equ 0d800h
+snd_cache_previous: equ 0f000h
+snd_cache_dummy: equ 0d7f0h
+
+snd_destroy: ; Audio-only preview with the same counted work slots
+	push hl
+	ld hl,snd_cosmic_idle_work
+	ld (snd_cosmic_work+1),hl
+	pop hl
+	jp snd_cosmic_play
+snd_stop:
+	push af
+	xor a
+	out (0ffh),a
+	pop af
+	ret
+snd_death_start:
+	push ix
+	push iy
+	ld hl,03c00h
+	ld de,0f400h
+	ld bc,00400h
+	ldir
+	ld hl,(mvs_SCB+2)
+	ld (snd_saved_ship_pos),hl
+	push hl
+	ld a,h
+	cp 040h
+	jr c,snd_death_row_ok_0
+	ld hl,snd_cache_dummy-5
+snd_death_row_ok_0:
+	ld (snd_death_row0),hl
+	pop hl
+	ld de,00040h
+	add hl,de
+	push hl
+	ld a,h
+	cp 040h
+	jr c,snd_death_row_ok_1
+	ld hl,snd_cache_dummy-5
+snd_death_row_ok_1:
+	ld (snd_death_row1),hl
+	pop hl
+	ld de,00040h
+	add hl,de
+	push hl
+	ld a,h
+	cp 040h
+	jr c,snd_death_row_ok_2
+	ld hl,snd_cache_dummy-5
+snd_death_row_ok_2:
+	ld (snd_death_row2),hl
+	pop hl
+	ld de,00040h
+	add hl,de
+	push hl
+	ld a,h
+	cp 040h
+	jr c,snd_death_row_ok_3
+	ld hl,snd_cache_dummy-5
+snd_death_row_ok_3:
+	ld (snd_death_row3),hl
+	pop hl
+	ld de,00040h
+	add hl,de
+	ld a,(g1_CRNPLY)
+	dec a
+	ld hl,03c00h
+	jr z,snd_death_header_ok
+	ld hl,03c30h
+snd_death_header_ok:
+	ld (snd_death_header_dst),hl
+	ld de,0b800h
+	add hl,de
+	ld (snd_death_header_src),hl
+	ld hl,(snd_saved_ship_pos)
+	ld de,0b800h
+	add hl,de
+	ld (mvs_SCB+2),hl
+	ld hl,(g1_FLSSP1+1)
+	ld (snd_saved_score_pos),hl
+	ld hl,0f400h
+	ld (g1_FLSSP1+1),hl
+	xor a
+	ld (snd_patch_max),a
+	ld (snd_cache_overflow),a
+	ld hl,snd_cache_base
+	ld (snd_cache_write),hl
+	ld b,019h
+snd_prepare_frame:
+	push bc
+	call g1_ABRSCN
+	call snd_prepare_ship
+	ld a,(g1_CRNPLY)
+	dec a
+	ld a,(g1_NUMSH1)
+	jr z,snd_prepare_lives
+	ld a,(g1_NUMSH2)
+snd_prepare_lives:
+	or a
+	jr nz,snd_prepare_capture
+	ld hl,g1_DSTMES
+	ld de,0f5d4h
+	ld bc,00018h
+	ldir
+snd_prepare_capture:
+	call snd_cache_frame
+	; Reveal the first completed frame immediately; preparing later frames
+	; must not leave the player looking at the intact ship or a blank screen.
+	pop bc
+	push bc
+	ld a,b
+	cp 019h
+	jr nz,snd_prepare_hidden
+	ld hl,0f400h
+	ld de,03c00h
+	ld bc,00400h
+	ldir
+snd_death_visible:
+snd_prepare_hidden:
+	call g1_FLSHSC
+	; All three stages use four explosion table entries. Only the player's
+	; SCB remains active here, so no need to scan all 30 SCBs twice per frame.
+	ld a,(mvs_SCB+6)
+	inc a
+	and 003h
+	ld (mvs_SCB+6),a
+	call snd_prepare_erase
+	pop bc
+	djnz snd_prepare_frame
+	ld hl,(snd_saved_ship_pos)
+	ld (mvs_SCB+2),hl
+	ld hl,(snd_saved_score_pos)
+	ld (g1_FLSSP1+1),hl
+	ld hl,snd_cache_base
+	ld (snd_render_ptr),hl
+	ld (snd_cache_pos),hl
+	ld hl,snd_cosmic_patch
+	ld (snd_render_kind+1),hl
+	ld hl,snd_after_patch
+	ld (snd_render_boundary+1),hl
+	ld a,003h
+	ld (snd_render_chunks),a
+	ld a,(ext_ATMFLG)
+	or a
+	jr z,snd_prepare_mask
+	ld a,0ffh
+snd_prepare_mask:
+	ld (snd_demo_mask+1),a
+	ld hl,snd_cosmic_real_work
+	ld (snd_cosmic_work+1),hl
+	pop iy
+	pop ix
+	ret
+snd_prepare_ship:
+	ld a,(mvs_SCB+6)
+	ld l,a
+	ld h,000h
+	ld de,mvs_AST+36 ; Alteration table 7, installed by each stage
+	add hl,de
+	ld a,(hl)
+	ld hl,mvs_SCB+1
+	ld b,(hl)
+	ld de,(mvs_SCB+2)
+	call mvs_FNDSPR
+	jp mvs_SETSSP
+snd_prepare_erase:
+	ld de,(mvs_SCB+2)
+	ld b,004h
+snd_erase_row:
+	push bc
+	push de
+	ld h,d
+	ld l,e
+	ld bc,0aec0h
+	or a
+	sbc hl,bc
+	ld bc,00006h
+	ldir
+	pop de
+	ld hl,00040h
+	add hl,de
+	ex de,hl
+	pop bc
+	djnz snd_erase_row
+	ld hl,04714h
+	ld de,0f5d4h
+	ld bc,00018h
+	ldir
+	ret
+snd_cache_frame:
+	ld de,(snd_cache_write)
+	ld hl,(snd_death_header_src)
+	ld bc,00010h
+	ldir
+	ld hl,0f41dh
+	ld bc,00007h
+	ldir
+	xor a
+	ld (de),a
+	inc de
+	ld hl,(mvs_SCB+2)
+	push hl
+	ld bc,00006h
+	ldir
+	pop hl
+	ld bc,00040h
+	add hl,bc
+	push hl
+	ld bc,00006h
+	ldir
+	pop hl
+	ld bc,00040h
+	add hl,bc
+	push hl
+	ld bc,00006h
+	ldir
+	pop hl
+	ld bc,00040h
+	add hl,bc
+	push hl
+	ld bc,00006h
+	ldir
+	pop hl
+	ld bc,00040h
+	add hl,bc
+	ld hl,0f5d4h
+	ld bc,00018h
+	ldir
+	ld (snd_cache_write),de
+	ret
+
+snd_cosmic_play:
+	push hl
+	push af
+	push bc
+	push de
+	ld hl,snd_cosmic_steps
+	ld d,snd_cosmic_pad_page / 256
+	ld a,001h
+	ld (snd_cosmic_level+1),a
+	out (0ffh),a
+	jp snd_cosmic_next
+; Normal edge spacing: 89*N + 141 + P. A work record adds 1764 T:
+; conditional CALL extra 7 + dispatch JP 10 + constant work routine 1747.
+snd_cosmic_next:
+	ld b,(hl)
+	inc hl
+	ld a,b
+	or a
+	jr z,snd_cosmic_done
+	ld e,(hl)
+	inc hl
+	bit 7,b
+	call nz,snd_cosmic_work
+	res 7,b
+	push de
+snd_cosmic_count:
+	ex (sp),hl
+	ex (sp),hl
+	ex (sp),hl
+	ex (sp),hl
+	djnz snd_cosmic_count ; 4*19 + 13 = 89 T; final iteration 84 T
+	ret
+snd_cosmic_out:
+snd_cosmic_level:
+	ld a,001h
+	xor 003h
+	ld (snd_cosmic_level+1),a
+	out (0ffh),a
+	jp snd_cosmic_next
+snd_cosmic_done:
+	ld b,000h
+	ld b,000h
+	nop
+	nop
+	; Decode 43 + padding 22 + pops/RET 50 = native final return at +115 T.
+	pop de
+	pop bc
+	pop af
+	pop hl
+	ret
+snd_cosmic_work:
+	jp snd_cosmic_idle_work
+snd_cosmic_idle_work: ; Exactly 1747 T, including RET; preserve counted B
+	push bc
+	ld b,083h
+snd_idle_work_loop:
+	djnz snd_idle_work_loop
+	pop bc
+	ld a,000h ; 7, rather than clobbering the caller's restored B
+	nop
+	ret
+snd_cosmic_real_work:
+	push bc
+	push de
+	push hl
+	ld a,(038ffh)
+snd_demo_mask:
+	and 000h
+	jp nz,g1_ABRSC1
+	ld a,(03840h)
+	cp 006h
+	jp z,g1_ABRSC1
+	ld hl,(snd_render_ptr)
+snd_render_kind:
+	jp snd_cosmic_patch
+snd_cosmic_patch:
+	ld a,(snd_render_chunks)
+	cp 003h
+	jp z,snd_patch_header
+	dec a
+	jp nz,snd_patch_sprite
+	ld de,03dd4h
+	rept 24
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	ld b,036h
+snd_patch_text_pad:
+	djnz snd_patch_text_pad
+	inc bc
+	jp snd_render_account
+snd_patch_sprite:
+	ld de,(snd_death_row0)
+	rept 6
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	ld de,(snd_death_row1)
+	rept 6
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	ld de,(snd_death_row2)
+	rept 6
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	ld de,(snd_death_row3)
+	rept 6
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	ld b,030h
+snd_patch_sprite_pad:
+	djnz snd_patch_sprite_pad
+	ld b,000h
+	ld b,000h
+	jp snd_render_account
+snd_patch_header:
+	ld de,(snd_death_header_dst)
+	rept 16
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	ld de,03c1dh
+	rept 7
+	ld a,(hl)
+	ld (de),a
+	inc hl
+	inc de
+	endm
+	inc hl
+	ld b,037h
+snd_patch_header_pad:
+	djnz snd_patch_header_pad
+	ld b,000h
+	jp snd_render_account
+snd_cosmic_invert:
+	ld b,004h
+snd_invert_loop:
+	rept 8
+	ld a,(hl)
+	rlca
+	sbc a,a
+	and 03fh
+	xor (hl)
+	ld (hl),a
+	inc hl ; 42 T: toggle graphics bits, preserve text, no variable branches
+	endm
+	djnz snd_invert_loop ; 4*8*42 + 7 + (4*13-5) = 1398 T
+snd_render_account:
+	ld (snd_render_ptr),hl
+	ld a,(snd_render_chunks)
+	dec a
+	ld (snd_render_chunks),a
+	jp z,snd_render_boundary
+	ld b,008h
+snd_render_padding:
+	djnz snd_render_padding
+	inc bc
+	nop
+	nop
+	nop
+	jp snd_render_done ; continuation path 134 T
+snd_render_boundary:
+	jp snd_after_patch
+snd_after_patch: ; dispatch + this path = 134 T
+	ld (snd_cache_pos),hl
+	ld hl,03c40h
+	ld (snd_render_ptr),hl
+	ld hl,snd_cosmic_invert
+	ld (snd_render_kind+1),hl
+	ld hl,snd_after_invert
+	ld (snd_render_boundary+1),hl
+	ld a,01eh
+	ld (snd_render_chunks),a
+	jp snd_render_done
+snd_after_invert: ; add 42 T to match boundary path
+	inc bc
+	inc bc
+	inc bc
+	inc bc
+	inc bc
+	inc bc
+	inc bc
+	ld hl,03c40h
+	ld (snd_render_ptr),hl
+	ld hl,snd_frame_end
+	ld (snd_render_boundary+1),hl
+	ld a,01eh
+	ld (snd_render_chunks),a
+	jp snd_render_done
+snd_frame_end: ; add 10 T to match boundary path
+	inc bc
+	nop
+	ld hl,(snd_cache_pos)
+	ld (snd_render_ptr),hl
+	ld hl,snd_cosmic_patch
+	ld (snd_render_kind+1),hl
+	ld hl,snd_after_patch
+	ld (snd_render_boundary+1),hl
+	ld a,003h
+	ld (snd_render_chunks),a
+	jp snd_render_done
+snd_render_done:
+	pop hl
+	pop de
+	pop bc
+	ret
+snd_death_row0: defw 0
+snd_death_row1: defw 0
+snd_death_row2: defw 0
+snd_death_row3: defw 0
+snd_death_header_dst: defw 0
+snd_death_header_src: defw 0
+snd_saved_ship_pos: defw 0
+snd_saved_score_pos: defw 0
+snd_cache_write: defw 0
+snd_cache_pos: defw 0
+snd_render_ptr: defw 0
+snd_render_chunks: defb 0
+snd_patch_count: defb 0
+snd_patch_max: defb 0
+snd_cache_overflow: defb 0
+
+	include "persistent-waveforms.inc"
+	defs (256 - ($ & 255)) & 255,0
+snd_shot_pad_page:
+	include "scroll-pads.inc"
+	defs (256 - ($ & 255)) & 255,0
+snd_hit_pad_page:
+	include "cosmic-death.inc"
+; Original GALAXY firing/hit tables retained as extraction references.
+; Shot/hit tables are retained for provenance; playback uses the traced includes.
+snd_shot_data:
+	defb 001h,050h,002h,004h,003h,002h,004h,002h
+	defb 005h,002h,006h,002h,007h,002h,002h,00ch,000h,000h
+snd_hit_data:
+	defb 009h,003h,008h,003h,00ah,003h,018h,003h,022h,003h
+	defb 00fh,003h,00bh,003h,00ah,003h,00ch,003h,000h,000h
+	include "splash-player.inc"
+snd_end:
+	defs (256 - ($ & 255)) & 255,0	; CMD generator writes whole pages
+
+cmd_load_0_end:
+; Immutable sound code/landscape follow the last death-cache byte DF07h.
+; DF00h..DF1Fh is load padding; the final cache frame may overwrite that padding.
+	org 0df00h
+cmd_load_1_start:
+	defs 020h,0
+snd_persistent_image_start:
+	include "persistent-core.inc"
+	include "persistent-stubs.inc"
+	include "persistent-landscape.inc"
+mvs_timed_delay:
+	push af
+	ld a,(snd_voice_active)
+	or a
+	jp z,mvs_timed_delay_quiet
+	pop af
+	push af
+	push bc
+	push de
+	push hl
+	call snd_delay_begin
+	ld b,h
+	ld c,l
+	dec bc ; Remaining count minus one; HL=0 retains the native 65536 count
+mvs_timed_delay_chunk:
+	ld h,b
+	ld l,c
+	ld de,001f3h
+	or a
+	sbc hl,de
+	jp c,mvs_timed_delay_short
+	dec hl
+	ld b,h
+	ld c,l
+	ld hl,001f4h
+	jp mvs_timed_delay_calculate
+mvs_timed_delay_short:
+	ld h,b
+	ld l,c
+	inc hl
+	ld bc,0ffffh
+mvs_timed_delay_calculate:
+	ld d,h
+	ld e,l
+	add hl,hl
+	add hl,de
+	add hl,hl
+	add hl,hl
+	add hl,de
+	add hl,hl ; Original delay budget: 26 T per count
+	push hl
+	call snd_read_clock
+	pop de
+	add hl,de
+	ld (snd_delay_deadline),hl
+mvs_timed_delay_wait:
+	call snd_read_clock
+	ld de,(snd_delay_deadline)
+	or a
+	sbc hl,de
+	jp m,mvs_timed_delay_wait
+	ld a,b
+	and c
+	inc a
+	jp nz,mvs_timed_delay_chunk
+	call snd_delay_end
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+mvs_timed_delay_quiet:
+	pop af
+	jp mvs_DELAY ; @snd_native_delay: voice is inactive, hooks are RETs
+
+; Relocated gameplay routines; the timing generator instruments these too.
+mvs_FNDSPR:	; SAVE REGISTERS
+	push de
+	push bc
+	ld hl,lvl_data_start
+	ld d,000h
+mvs_FNDS1:	; COMPARE WITH DESIRED SPRITE
+	cp (hl)
+	jr z,mvs_FNDS2
+	inc hl
+	ld e,(hl)
+	add hl,de
+	jr mvs_FNDS1
+mvs_FNDS2:
+	inc hl
+	inc hl
+	ld a,(hl)
+	push af
+	inc hl
+	inc hl
+	inc hl
+mvs_FNDS3:	; FIND SUB-SPRITE STORED IN 'B'
+	dec b
+	jr z,mvs_FNDS4
+	ld e,(hl)
+	add hl,de
+	jr mvs_FNDS3
+mvs_FNDS4:	; SET 'HL' TO FIRST BYTE OF SPRITE
+	inc hl
+	pop af
+	pop bc
+	pop de
+	ret
+
+g1_ADDSCR:
+	push hl
+	push de
+	push bc
+	push af
+	ld hl,g1_S20-1
+	ld de,00007h
+g1_ADDSC1:
+	add hl,de
+	djnz g1_ADDSC1
+	ld de,g1_SCRE1+6
+	dec a
+	push af
+	jr z,g1_ADDSC2
+	ld de,g1_SCRE2+6
+g1_ADDSC2:	; ADD 7 DIGITS
+	ld b,007h
+g1_ADDSC3:
+	ld a,(de)
+	sub 030h
+	ld c,a
+	ld a,(hl)
+	sub 030h
+	add a,c
+	cp 00ah
+	jr nc,g1_ADDSC5
+	add a,030h
+	ld (de),a
+g1_ADDSC4:
+	dec hl
+	dec de
+	djnz g1_ADDSC3
+	pop af
+	ld hl,g1_SCRE1
+	ld de,g1_HISCR
+	jr z,g1_ADDPL1
+	ld hl,g1_SCRE2
+g1_ADDPL1:
+	call g1_CMPSCR
+	jr nz,g1_ADDSTP
+	ld bc,00007h
+	ldir
+	ld a,001h
+	ld (g1_FLSHS),a
+g1_ADDSTP:
+	pop af
+	pop bc
+	pop de
+	pop hl
+	ret
+g1_ADDSC5:	; ADD CARRY TO FOLLOWING DIGITS
+	push de
+g1_ADDSC6:
+	add a,026h
+	ld (de),a
+	dec de
+	ld a,(de)
+	sub 02fh
+	cp 00ah
+	jr z,g1_ADDSC6
+	add a,030h
+	ld (de),a
+	pop de
+	jr g1_ADDSC4
+;== COMPARE TWO SCORES ==
+g1_CMPSCR:
+	push hl
+	push de
+	push bc
+g1_CMP_LENGTH:
+	ld b,007h
+g1_CMPSC1:
+	ld a,(de)
+	cp (hl)
+	jr nz,g1_CMPSC4
+	inc hl
+	inc de
+	djnz g1_CMPSC1
+g1_CMPSC2:	; HL = DE
+	xor a
+g1_CMPSC3:
+	or a
+	pop bc
+	pop de
+	pop hl
+	ret
+g1_CMPSC4:	; HL > DE
+	jr c,g1_CMPSC2
+	ld a,001h
+	jr g1_CMPSC3
+; BC counts bytes (a multiple of four), alternate HL/DE/BC are sources/dest.
+; Four pixels share one sound checkpoint. Both banks retain native end values.
+mvs_merge_buffers:
+	ld a,(snd_voice_active)
+	or a
+	jp z,mvs_merge_quiet ; @snd_quiet: no events are generated during merging
+mvs_merge_active:
+	exx
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	exx
+	dec bc
+	dec bc
+	dec bc
+	dec bc
+	ld a,b
+	or c
+	jp nz,mvs_merge_active
+	ret
+
+; Quiet fast paths bypass per-slice service calls. The analyzer follows only
+; the active branch of these guarded transfers; runtime checks enforce silence.
+mvs_copy_quiet:
+	pop af
+	ldir
+	ret
+g1_down_quiet:
+	ld hl,ext_BUFFE+0400h
+	ld de,ext_BUFFE+03c0h
+	ld b,010h
+g1_D1_quiet:
+	push bc
+	ld b,040h
+g1_D2_quiet:
+	ld a,(de)
+	srl a
+	srl a
+	srl a
+	srl a
+	and 003h
+	or 080h
+	ld c,a
+	ld a,(hl)
+	sla a
+	sla a
+	and 03ch
+	or c
+	ld (hl),a
+	inc de
+	inc hl
+	djnz g1_D2_quiet
+	xor a
+	ld bc,0080h
+	sbc hl,bc
+	ex de,hl
+	sbc hl,bc
+	ex de,hl
+	pop bc
+	djnz g1_D1_quiet
+	ld hl,ext_BUFFE
+	ld b,040h
+g1_D3_quiet:
+	ld a,(hl)
+	sla a
+	sla a
+	and 03ch
+	or 080h
+	ld (hl),a
+	inc hl
+	djnz g1_D3_quiet
+	ret
+mvs_merge_quiet:
+	exx
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	ld a,(de)
+	or (hl)
+	ld (bc),a
+	inc hl
+	inc de
+	inc bc
+	exx
+	dec bc
+	dec bc
+	dec bc
+	dec bc
+	ld a,b
+	or c
+	jp nz,mvs_merge_quiet
+	ret
+	include "instructions-driver.inc"
+snd_persistent_image_end:
+	defs 0ed20h - $,0
+snd_intro_image_start:
+snd_intro_jingle:
+	push af
+	push bc
+	push de
+	push hl
+	call snd_stop
+	ld hl,snd_intro_notes
+snd_intro_note:
+	ld c,(hl)
+	inc hl
+	ld a,c
+	or a
+	jp z,snd_intro_jingle_done
+	ld b,(hl)
+	inc hl
+snd_intro_tone:
+	ld a,001h
+	out (0ffh),a
+	ld e,c
+snd_intro_tone_low:
+	dec e
+	jr nz,snd_intro_tone_low
+	ld a,002h
+	out (0ffh),a
+snd_music_high_count:
+	ld e,c
+snd_intro_tone_high:
+	dec e
+	jr nz,snd_intro_tone_high
+snd_music_key_hook:
+	call snd_intro_key ; 74 T including CALL on the no-key path
+	djnz snd_intro_tone
+snd_music_gap_hook:
+	call snd_stop
+	ld c,(hl)
+	inc hl
+	ld b,(hl)
+	inc hl
+snd_intro_rest:
+	dec bc
+	ld a,b
+	or c
+	jr nz,snd_intro_rest
+	jp snd_intro_note
+snd_intro_jingle_done:
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+snd_instructions_key:
+	ld a,(03840h)
+	cp 002h
+	jp z,snd_instructions_skip
+	ld a,000h
+	jp snd_instructions_key_return
+snd_instructions_key_return:
+	ret
+snd_instructions_skip:
+	call snd_instructions_reset
+	jp snd_intro_skip_game
+
+snd_intro_key:
+	ld a,(03840h)
+	cp 001h
+	jp z,snd_intro_skip_instructions
+	cp 002h
+	jp z,snd_intro_skip_game
+	ret
+snd_intro_skip_instructions:
+	call snd_stop
+	jp int_SCR2
+snd_intro_skip_game:
+	call snd_stop
+	jp g1_GME1
+	include "intro-music.inc"
+	include "instructions-music.inc"
+snd_intro_image_end:
+	defs (256 - ($ & 255)) & 255,0
+cmd_load_1_end:
+; Constant transition records sit above the death animation's off-screen
+; canvas/overflow (through F8FFh). The instruction renderer occupies FE00h
+; through FFFFh. CMD loading skips the stage buffers, caches and stack.
+	org 0f900h
+cmd_load_2_start:
+	include "scroll-data.inc"
+snd_scroll_data_end:
+	defs (256 - ($ & 255)) & 255,0
+cmd_load_2_end:
+	org 0fe00h
+cmd_load_3_start:
+	include "instructions-border.inc"
+snd_border_image_end:
+	if snd_border_image_end < cmd_load_3_start
+	.error Instruction border renderer exceeds RAM
+	endif
+	defs (256 - ($ & 255)) & 255,0
+cmd_load_3_end:
 
 	end	entry_point

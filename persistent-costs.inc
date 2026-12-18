@@ -1,0 +1,15 @@
+; Generated from the assembled sequencer; includes instruction-path costs.
+SND_FAST_T: equ 77
+SND_EDGE_OUTPUT_T: equ 123
+SND_EDGE_T: equ 348
+SND_FORCE_FAST_T: equ 77
+SND_FORCE_EDGE_T: equ 391
+SND_IDLE_T: equ 77
+SND_FORCE_FINISH_T: equ 348
+SND_FAST_TOTAL: equ 136
+SND_EDGE_EXTRA: equ 271
+SND_FORCE_EXTRA: equ 0
+SND_IDLE_EXTRA: equ 0
+SND_FORCE_EDGE_EXTRA: equ 314
+SND_FORCE_FINISH_EXTRA: equ 271
+SND_PHASE_BIAS: equ 243
